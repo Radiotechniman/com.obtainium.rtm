@@ -1,6 +1,9 @@
 # Obtainium for Homey
 
-A **Homey SDK v3** app for **Homey Pro (2023, 2026 & Pro Mini)** and **Homey Self-Hosted Server**, inspired by **Obtainium** on Android: install and update Homey apps directly from GitHub repositories outside the official Homey App Store.
+A **Homey SDK v3** app for **Homey Pro (2023, 2026 & Pro Mini)** and **Homey Self-Hosted Server**: install and update Homey apps directly from GitHub repositories outside the official Homey App Store.
+
+> [!NOTE]
+> **Disclaimer:** This is an independent project and is **not affiliated with, endorsed by, or in any way part of the Obtainium Android app**. It simply offers similar direct-from-GitHub app installation and update management, built exclusively for Homey.
 
 > [!WARNING]
 > **App Store Overwrite Warning:** Installing a GitHub app with the **same App ID** as an official Homey App Store app **overwrites the Store version** and **stops automatic App Store updates** for that app. To return to official Store updates later, reinstall the app from the Homey App Store.
