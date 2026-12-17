@@ -65,6 +65,8 @@
     "homeySelected": "Active Homey set to __name__.",
     "restoringBackup": "Restoring backup and verifying installed apps against Homey...",
     "backupRestored": "Backup restored: __custom__ custom repo(s), __installed__ installed app(s) (removed missing: __removed__, discovered on Homey: __discovered__).",
+    "webUiStarted": "Built-in Web UI server started on port __port__.",
+    "webUiStopped": "Built-in Web UI server stopped.",
     "startingCheck": "Checking GitHub repositories for updates...",
     "nextCheckScheduled": "Next automatic update check scheduled for __time__.",
     "checkCompleted": "Update check finished: __updates__ update(s) available across __installed__ installed app(s) and __repos__ known repo(s).",

@@ -37,6 +37,11 @@ class ObtainiumApp extends Homey.App {
         return args.device.isBackendOnline();
       });
 
+    this.homey.flow.getConditionCard('webui_is_running')
+      .registerRunListener(async (args) => {
+        return args.device.isWebUiRunning();
+      });
+
     // --- Actions (THEN) ---
     this.homey.flow.getActionCard('check_updates_now')
       .registerRunListener(async (args) => {
@@ -68,6 +73,12 @@ class ObtainiumApp extends Homey.App {
     this.homey.flow.getActionCard('add_github_repo')
       .registerRunListener(async (args) => {
         await args.device.addGithubRepo(args.repo, args.ref || '');
+        return true;
+      });
+
+    this.homey.flow.getActionCard('set_webui_server')
+      .registerRunListener(async (args) => {
+        await args.device.setWebUiEnabled(args.state === 'on');
         return true;
       });
   }

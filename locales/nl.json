@@ -65,6 +65,8 @@
     "homeySelected": "Actieve Homey ingesteld op __name__.",
     "restoringBackup": "Backup terugzetten en geïnstalleerde apps op Homey verifiëren...",
     "backupRestored": "Backup teruggezet: __custom__ handmatige repo('s), __installed__ geïnstalleerde app(s) (niet meer op Homey: __removed__, extra gevonden op Homey: __discovered__).",
+    "webUiStarted": "Ingebouwde Web-UI server gestart op poort __port__.",
+    "webUiStopped": "Ingebouwde Web-UI server gestopt.",
     "startingCheck": "GitHub-repository's controleren op updates...",
     "nextCheckScheduled": "Volgende automatische update-controle gepland op __time__.",
     "checkCompleted": "Update-controle klaar: __updates__ update(s) beschikbaar bij __installed__ geïnstalleerde app(s) en __repos__ bekende repo('s).",

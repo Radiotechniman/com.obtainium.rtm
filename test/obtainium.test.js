@@ -94,6 +94,7 @@ test('app.json manifest, assets, capabilities, and flow cards are complete and v
     'app_is_installed',
     'app_has_update',
     'backend_is_online',
+    'webui_is_running',
   ]);
 
   const actionIds = manifest.flow.actions.map((a) => a.id);
@@ -103,6 +104,7 @@ test('app.json manifest, assets, capabilities, and flow cards are complete and v
     'install_all_updates',
     'install_or_update_app',
     'add_github_repo',
+    'set_webui_server',
   ]);
 
   // Verify pairing & repair views exist

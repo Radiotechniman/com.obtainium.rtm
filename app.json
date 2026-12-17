@@ -477,6 +477,20 @@
             "filter": "driver_id=updater"
           }
         ]
+      },
+      {
+        "id": "webui_is_running",
+        "title": {
+          "en": "Web UI server !{{is|is not}} running",
+          "nl": "Web-UI server !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
       }
     ],
     "actions": [
@@ -592,6 +606,48 @@
               "en": "main or v1.0.0",
               "nl": "main of v1.0.0"
             }
+          }
+        ]
+      },
+      {
+        "id": "set_webui_server",
+        "title": {
+          "en": "Turn Web UI server on or off",
+          "nl": "Zet Web-UI server aan of uit"
+        },
+        "titleFormatted": {
+          "en": "Turn Web UI server [[state]]",
+          "nl": "Zet Web-UI server [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State",
+              "nl": "Status"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "on",
+                  "nl": "aan"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "off",
+                  "nl": "uit"
+                }
+              }
+            ]
           }
         ]
       }

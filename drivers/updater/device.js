@@ -282,6 +282,33 @@ class UpdaterDevice extends Homey.Device {
     return Boolean(this.getCapabilityValue('backend_online'));
   }
 
+  isWebUiRunning() {
+    return Boolean(this.httpServer && this.httpServer.server && this.httpServer.server.listening);
+  }
+
+  async setWebUiEnabled(enabled) {
+    const next = Boolean(enabled);
+    const current = this.getSettings().http_enabled !== false;
+    if (current !== next) {
+      await this.setSettings({ http_enabled: next });
+    }
+    if (next) {
+      await this.startHttpServerSafe();
+      await this.updateWebUiUrlSetting();
+      this.appManager.addLog(
+        i18n.t('logs.webUiStarted', { port: this.httpServer.listeningPort || this.getSettings().http_port || 8088 }, this.getLanguage()),
+        'info',
+      );
+    } else {
+      await this.httpServer.stop();
+      this.appManager.addLog(
+        i18n.t('logs.webUiStopped', {}, this.getLanguage()),
+        'info',
+      );
+    }
+    return this.isWebUiRunning();
+  }
+
   getAutocompleteApps(query) {
     return this.appManager.getAutocompleteApps(query);
   }

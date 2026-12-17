@@ -188,6 +188,7 @@ Once the device is added, open `http://<homey-lan-ip>:8088` in your browser (por
 - `app_is_installed` (autocomplete)
 - `app_has_update` (autocomplete)
 - `backend_is_online`
+- `webui_is_running`
 
 ### Flow Actions (`THEN`)
 - `check_updates_now`
@@ -195,6 +196,7 @@ Once the device is added, open `http://<homey-lan-ip>:8088` in your browser (por
 - `install_all_updates`
 - `install_or_update_app` (autocomplete)
 - `add_github_repo` (`repo`, optional `ref`)
+- `set_webui_server` (`on` / `off`)
 
 ---
 
