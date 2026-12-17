@@ -341,6 +341,17 @@ test('AppManager tracks default vs custom lists, diffs added/removed repos, upda
   assert.equal(lastCaps.repos_count, 3);
   assert.equal(manager.customApps.length, 1);
 
+  // 2b. Adding same repo on two different branches via /tree/<branch> URL preserves branch ref and allows both
+  const sdk3 = await manager.addCustomRepo({ repo: 'https://github.com/ralfvd/nl.bevlogenheid.countdown/tree/sdk3' });
+  assert.equal(sdk3.ref, 'sdk3');
+  const sdk2 = await manager.addCustomRepo({ repo: 'https://github.com/ralfvd/nl.bevlogenheid.countdown/tree/sdk2' });
+  assert.equal(sdk2.ref, 'sdk2');
+  assert.notEqual(sdk2.id, sdk3.id);
+  await assert.rejects(() => manager.addCustomRepo({ repo: 'https://github.com/ralfvd/nl.bevlogenheid.countdown/tree/sdk2' }));
+  // Clean up test branches before remaining assertions
+  await manager.removeCustomRepo(sdk3.id);
+  await manager.removeCustomRepo(sdk2.id);
+
   // 3. Refresh default list with changed contents (com.b removed, com.c added; custom preserved!)
   defaultListVersion = 2;
   await manager.refreshDefaultList();

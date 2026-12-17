@@ -874,11 +874,12 @@
           titleRow.appendChild(stBadge);
         }
 
-        const displayRef = (app.ref && app.ref.trim()) || (app.latestRef && app.latestRef.trim()) || '';
+        const explicitRef = (app.ref && app.ref.trim()) || '';
+        const displayRef = explicitRef || (app.latestRef && app.latestRef.trim()) || '';
         if (displayRef) {
           const refBadge = document.createElement('span');
           const lowerRef = displayRef.toLowerCase();
-          const isTagOrRelease = app.sourceType === 'release' || app.sourceType === 'tag';
+          const isTagOrRelease = !explicitRef && (app.sourceType === 'release' || app.sourceType === 'tag');
           const isDefaultBranch = !isTagOrRelease && (lowerRef === 'main' || lowerRef === 'master');
           if (isTagOrRelease) {
             refBadge.className = 'badge ref-tag';
