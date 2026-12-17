@@ -8,7 +8,7 @@ export LC_ALL=C
 export LANG=C
 
 WORK_DIR="${WORK_DIR:-$HOME/homey-obtainium}"
-DEFAULT_APPS_URL="${DEFAULT_APPS_URL:-https://raw.githubusercontent.com/Radiotechniman/com.obtainium.rtm/main/default_apps.json}"
+DEFAULT_APPS_URL="${DEFAULT_APPS_URL:-https://raw.githubusercontent.com/Radiotechniman/com.obtainium.rtm/refs/heads/main/default_apps.json}"
 NVM_VERSION="${NVM_VERSION:-v0.40.1}"
 MIN_NODE_MAJOR=18
 

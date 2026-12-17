@@ -773,7 +773,7 @@
                 "en": "GitHub raw URL pointing to default_apps.json.",
                 "nl": "GitHub raw-URL naar default_apps.json."
               },
-              "value": "https://raw.githubusercontent.com/Radiotechniman/com.obtainium.rtm/main/default_apps.json"
+              "value": "https://raw.githubusercontent.com/Radiotechniman/com.obtainium.rtm/refs/heads/main/default_apps.json"
             },
             {
               "id": "github_token",
