@@ -520,7 +520,7 @@ class UpdaterDriver extends Homey.Driver {
 
       return [
         {
-          name: `${t('app.name')} (${suffix})`,
+          name: `${t('app.name')} ${suffix}`,
           data: {
             id: `obtainium-manager-${pairState.mode}`,
           },

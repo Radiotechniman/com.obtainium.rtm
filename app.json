@@ -12,8 +12,8 @@
     "nl": "Obtainium voor Homey"
   },
   "description": {
-    "en": "Install and update Homey apps directly from GitHub via SSH sandbox or Docker.",
-    "nl": "Installeer en update Homey-apps rechtstreeks vanaf GitHub via de SSH-sandbox of Docker."
+    "en": "Install and update your favorite GitHub apps on Homey effortlessly.",
+    "nl": "Installeer en update je favoriete GitHub-apps moeiteloos op Homey."
   },
   "category": [
     "tools"
@@ -559,8 +559,8 @@
           "nl": "Voeg GitHub-repo toe"
         },
         "titleFormatted": {
-          "en": "Add GitHub repo [[repo]] (branch/tag [[ref]])",
-          "nl": "Voeg GitHub-repo [[repo]] toe (branch/tag [[ref]])"
+          "en": "Add GitHub repo [[repo]] on branch or tag [[ref]]",
+          "nl": "Voeg GitHub-repo [[repo]] toe op branch of tag [[ref]]"
         },
         "args": [
           {
@@ -585,8 +585,8 @@
             "name": "ref",
             "required": false,
             "title": {
-              "en": "Branch or tag (optional)",
-              "nl": "Branch of tag (optioneel)"
+              "en": "Branch or tag",
+              "nl": "Branch of tag"
             },
             "placeholder": {
               "en": "main or v1.0.0",
