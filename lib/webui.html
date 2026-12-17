@@ -20,6 +20,12 @@
       --warn-text: #fcd34d;
       --danger: #ef4444;
       --danger-hover: #dc2626;
+      --branch-bg: rgba(168, 85, 247, 0.18);
+      --branch-border: #a855f7;
+      --branch-text: #d8b4fe;
+      --tag-bg: rgba(20, 184, 166, 0.18);
+      --tag-border: #14b8a6;
+      --tag-text: #5eead4;
       --radius: 12px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -41,6 +47,12 @@
         --warn-text: #92400e;
         --danger: #dc2626;
         --danger-hover: #b91c1c;
+        --branch-bg: #f3e8ff;
+        --branch-border: #9333ea;
+        --branch-text: #6b21a8;
+        --tag-bg: #ccfbf1;
+        --tag-border: #0d9488;
+        --tag-text: #115e59;
       }
     }
 
@@ -347,6 +359,24 @@
       background: rgba(34, 197, 94, 0.14);
       border-color: var(--success);
       color: var(--success);
+    }
+
+    .badge.branch-custom {
+      background: var(--branch-bg);
+      border-color: var(--branch-border);
+      color: var(--branch-text);
+      font-family: var(--mono);
+    }
+
+    .badge.ref-tag {
+      background: var(--tag-bg);
+      border-color: var(--tag-border);
+      color: var(--tag-text);
+      font-family: var(--mono);
+    }
+
+    .badge.branch-default {
+      font-family: var(--mono);
     }
 
     .app-actions {
@@ -844,6 +874,26 @@
           titleRow.appendChild(stBadge);
         }
 
+        const displayRef = (app.ref && app.ref.trim()) || (app.latestRef && app.latestRef.trim()) || '';
+        if (displayRef) {
+          const refBadge = document.createElement('span');
+          const lowerRef = displayRef.toLowerCase();
+          const isTagOrRelease = app.sourceType === 'release' || app.sourceType === 'tag';
+          const isDefaultBranch = !isTagOrRelease && (lowerRef === 'main' || lowerRef === 'master');
+          if (isTagOrRelease) {
+            refBadge.className = 'badge ref-tag';
+            refBadge.textContent = '#' + displayRef;
+          } else if (isDefaultBranch) {
+            refBadge.className = 'badge branch-default';
+            refBadge.textContent = '\u2387 ' + displayRef;
+          } else {
+            refBadge.className = 'badge branch-custom';
+            refBadge.textContent = '\u2387 ' + displayRef;
+          }
+          refBadge.title = t('webui.versions.ref') + ': ' + displayRef;
+          titleRow.appendChild(refBadge);
+        }
+
         if (app.runNpmInstall) {
           const npmBadge = document.createElement('span');
           npmBadge.className = 'badge';
@@ -1226,6 +1276,17 @@
           showToast(t('webui.toasts.checkDone'), 'success');
         } catch (err) {
           showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      });
+
+      // Auto-fill the Branch/Tag input live when the user pastes a GitHub /tree/<branch> or /releases/tag/<tag> URL
+      el('repoInput').addEventListener('input', (ev) => {
+        const val = ev.target.value.trim();
+        const treeMatch = val.match(/^https?:\/\/(?:www\.)?github\.com\/[^/]+\/[^/]+\/tree\/(.+?)\/?$/i);
+        const tagMatch = val.match(/^https?:\/\/(?:www\.)?github\.com\/[^/]+\/[^/]+\/releases\/tag\/(.+?)\/?$/i);
+        const extracted = (treeMatch && treeMatch[1]) || (tagMatch && tagMatch[1]) || '';
+        if (extracted && !el('refInput').value.trim()) {
+          el('refInput').value = extracted;
         }
       });
 

@@ -146,6 +146,18 @@ test('GitHub repo parsing, semver comparison, and mocked API update checks', asy
     fullName: 'owner/my-app',
     inferredRef: 'develop',
   });
+  assert.deepEqual(parseRepoInput('https://github.com/ralfvd/nl.bevlogenheid.countdown/tree/sdk3'), {
+    owner: 'ralfvd',
+    repo: 'nl.bevlogenheid.countdown',
+    fullName: 'ralfvd/nl.bevlogenheid.countdown',
+    inferredRef: 'sdk3',
+  });
+  assert.deepEqual(parseRepoInput('https://github.com/owner/my-app/releases/tag/v1.4.0'), {
+    owner: 'owner',
+    repo: 'my-app',
+    fullName: 'owner/my-app',
+    inferredRef: 'v1.4.0',
+  });
   assert.equal(parseRepoInput('git@github.com:owner/my-app.git').fullName, 'owner/my-app');
   assert.throws(() => parseRepoInput('https://gitlab.com/owner/app'));
   assert.throws(() => parseRepoInput('not-a-repo'));
