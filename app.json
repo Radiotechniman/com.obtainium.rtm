@@ -1,7 +1,7 @@
 {
   "_comment": "Homey SDK v3 App Manifest for Obtainium for Homey",
   "id": "com.obtainium.rtm",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": ">=12.0.0",
   "sdk": 3,
   "platforms": [
