@@ -357,6 +357,18 @@
         if (payload && payload.message) appendLog(payload.message, payload.level || 'info');
       });
 
+      Homey.on('repair_status_update', (payload) => {
+        if (!payload) return;
+        const st = payload.status || {};
+        renderStatus(st);
+        if (st.error) {
+          appendLog(st.error, 'warn');
+        }
+        if (st.loggedIn) {
+          renderHomeySelector(payload.homeys, st.selectedHomey, payload.currentHomeyId);
+        }
+      });
+
       Homey.on('homey_login_url', ({ url }) => {
         if (!url) return;
         currentLoginUrl = url;
@@ -575,10 +587,15 @@
           el('sshRepairForm').classList.add('hidden');
         }
 
-        renderStatus(ctx.status || {});
-        if (ctx.status && ctx.status.loggedIn) {
-          renderHomeySelector(ctx.homeys, ctx.status.selectedHomey, ctx.currentHomeyId);
-        }
+        // Show loading state in status pills immediately while probing SSH/Docker in background
+        el('pillSshValue').textContent = t('common.loading');
+        el('pillLoginValue').textContent = t('common.loading');
+        el('pillHomeyValue').textContent = t('common.loading');
+        Homey.emit('refresh_repair_status').catch((err) => {
+          appendLog((err && err.message) || String(err), 'error');
+        });
+      }).catch((err) => {
+        document.body.textContent = 'Repair init error: ' + ((err && err.message) || String(err));
       });
     })();
   </script>

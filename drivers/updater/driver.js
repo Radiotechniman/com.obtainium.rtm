@@ -597,46 +597,11 @@ class UpdaterDriver extends Homey.Driver {
       },
     });
 
+    // Return static/local context IMMEDIATELY (<50ms) so the Repair UI always renders instantly
     session.setHandler('get_repair_context', async () => {
       const s = device.getSettings() || {};
       const mode = s.backend_mode === 'docker' ? 'docker' : 'ssh';
       const cfg = await getDeviceSshConfig();
-
-      let status = {
-        online: false,
-        nodeVersion: '',
-        homeyVersion: '',
-        loggedIn: false,
-        user: '',
-        selectedHomey: null,
-        error: '',
-      };
-      let homeys = [];
-
-      if (mode === 'ssh' && cfg.host && cfg.privateKey) {
-        try {
-          const ssh = new SshClient(cfg);
-          const info = await ssh.verifyEnvironment();
-          status = { ...status, ...info };
-          if (info.loggedIn) {
-            const resolved = await ssh.resolveHomeySelection(homeyId, { forcePreferred: false });
-            homeys = resolved.homeys;
-            if (resolved.selectedHomey) {
-              status.selectedHomey = resolved.selectedHomey;
-            }
-          }
-        } catch (err) {
-          status.error = (err && err.message) || String(err);
-        }
-      } else if (mode === 'docker' && s.docker_url) {
-        try {
-          const docker = new DockerClient({ url: s.docker_url, token: s.docker_token || '' });
-          const info = await docker.verifyEnvironment();
-          status = { ...status, ...info };
-        } catch (err) {
-          status.error = (err && err.message) || String(err);
-        }
-      }
 
       return {
         lang,
@@ -647,9 +612,70 @@ class UpdaterDriver extends Homey.Driver {
         sshUsername: cfg.username,
         hasSshKey: Boolean(cfg.privateKey),
         currentHomeyId: homeyId || '',
-        homeys,
-        status,
       };
+    });
+
+    // Probe SSH/Docker status asynchronously so slow/offline SSH never blocks or times out the UI
+    let statusCheckRunning = false;
+    session.setHandler('refresh_repair_status', async () => {
+      if (statusCheckRunning) {
+        return { started: true, alreadyRunning: true };
+      }
+      statusCheckRunning = true;
+
+      (async () => {
+        try {
+          const s = device.getSettings() || {};
+          const mode = s.backend_mode === 'docker' ? 'docker' : 'ssh';
+          const cfg = await getDeviceSshConfig();
+
+          let status = {
+            online: false,
+            nodeVersion: '',
+            homeyVersion: '',
+            loggedIn: false,
+            user: '',
+            selectedHomey: null,
+            error: '',
+          };
+          let homeys = [];
+
+          if (mode === 'ssh' && cfg.host && cfg.privateKey) {
+            try {
+              const ssh = new SshClient(cfg);
+              const info = await ssh.verifyEnvironment();
+              status = { ...status, ...info };
+              if (info.loggedIn) {
+                const resolved = await ssh.resolveHomeySelection(homeyId, { forcePreferred: false });
+                homeys = resolved.homeys;
+                if (resolved.selectedHomey) {
+                  status.selectedHomey = resolved.selectedHomey;
+                }
+              }
+            } catch (err) {
+              status.error = (err && err.message) || String(err);
+            }
+          } else if (mode === 'docker' && s.docker_url) {
+            try {
+              const docker = new DockerClient({ url: s.docker_url, token: s.docker_token || '' });
+              const info = await docker.verifyEnvironment();
+              status = { ...status, ...info };
+            } catch (err) {
+              status.error = (err && err.message) || String(err);
+            }
+          }
+
+          session.emit('repair_status_update', {
+            status,
+            homeys,
+            currentHomeyId: homeyId || '',
+          }).catch(() => {});
+        } finally {
+          statusCheckRunning = false;
+        }
+      })();
+
+      return { started: true };
     });
 
     let repairRunning = false;
