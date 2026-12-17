@@ -519,7 +519,10 @@
       <div class="brand">
         <div class="brand-icon">&#8595;</div>
         <div>
-          <h1 id="brandTitle"></h1>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h1 id="brandTitle"></h1>
+            <span id="appVersionBadge" class="badge hidden"></span>
+          </div>
           <p id="brandSubtitle"></p>
         </div>
       </div>
@@ -571,6 +574,7 @@
       <button class="tab-btn active" data-tab="installed" id="tabInstalled"></button>
       <button class="tab-btn" data-tab="default" id="tabDefault"></button>
       <button class="tab-btn" data-tab="custom" id="tabCustom"></button>
+      <button class="tab-btn" data-tab="backup" id="tabBackup"></button>
       <button class="tab-btn" data-tab="logs" id="tabLogs"></button>
     </nav>
 
@@ -616,6 +620,29 @@
           <button id="addRepoSubmitBtn" type="submit" class="primary"></button>
           <div id="addRepoStatus" class="form-status hidden"></div>
         </form>
+      </section>
+
+      <section id="panelBackup" class="hidden">
+        <div class="card" style="margin-top:0;">
+          <h2 id="backupExportTitle"></h2>
+          <p id="backupExportDesc" style="color:var(--muted);font-size:0.88rem;margin:0 0 12px;"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button id="downloadBackupBtn" type="button" class="primary"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="backupRestoreTitle"></h2>
+          <p id="backupRestoreDesc" style="color:var(--muted);font-size:0.88rem;margin:0 0 12px;"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <input id="backupFileInput" type="file" accept=".json,application/json" style="max-width:300px;">
+            <button id="restoreFileBtn" type="button" class="primary"></button>
+            <button id="restoreSandboxBtn" type="button" class="hidden"></button>
+          </div>
+          <p id="sandboxBackupInfo" style="color:var(--muted);font-size:0.82rem;margin:10px 0 0;"></p>
+          <div id="backupStatus" class="form-status hidden"></div>
+          <div id="backupReport" class="card hidden" style="margin-top:12px;background:var(--surface-2);"></div>
+        </div>
       </section>
 
       <section id="panelLogs" class="hidden">
@@ -739,7 +766,15 @@
         el('refreshListBtn').textContent = t('webui.actions.refreshList');
         el('searchInput').placeholder = t('webui.searchPlaceholder');
 
+        el('tabBackup').textContent = t('webui.tabs.backup');
         el('tabLogs').textContent = t('webui.tabs.logs');
+        el('backupExportTitle').textContent = t('webui.backup.exportTitle');
+        el('backupExportDesc').textContent = t('webui.backup.exportDesc');
+        el('downloadBackupBtn').textContent = t('webui.backup.downloadBtn');
+        el('backupRestoreTitle').textContent = t('webui.backup.restoreTitle');
+        el('backupRestoreDesc').textContent = t('webui.backup.restoreDesc');
+        el('restoreFileBtn').textContent = t('webui.backup.restoreFileBtn');
+        el('restoreSandboxBtn').textContent = t('webui.backup.restoreSandboxBtn');
         el('copyWebLogsBtn').textContent = t('common.copy');
         el('clearLogsBtn').textContent = t('webui.actions.clearLogs');
 
@@ -917,6 +952,11 @@
         const snap = state.snapshot;
         if (!snap) return;
 
+        if (snap.appVersion) {
+          el('appVersionBadge').textContent = 'v' + snap.appVersion;
+          el('appVersionBadge').classList.remove('hidden');
+        }
+
         const modeText = snap.backend.mode === 'docker' ? t('common.dockerMode') : t('common.sshMode');
         const statusText = snap.backend.online ? t('common.online') : t('common.offline');
         const backendVal = el('statBackendValue');
@@ -983,7 +1023,11 @@
         el('panelInstalled').classList.toggle('hidden', tab !== 'installed');
         el('panelDefault').classList.toggle('hidden', tab !== 'default');
         el('panelCustom').classList.toggle('hidden', tab !== 'custom');
+        el('panelBackup').classList.toggle('hidden', tab !== 'backup');
         el('panelLogs').classList.toggle('hidden', tab !== 'logs');
+        if (tab === 'backup') {
+          checkRemoteBackupInfo();
+        }
       }
 
       async function fetchApps() {
@@ -1225,6 +1269,126 @@
           btn.disabled = false;
           btn.textContent = t('webui.form.submit');
         }
+      });
+
+      async function checkRemoteBackupInfo() {
+        try {
+          const info = await apiFetch('/api/backup/remote');
+          if (info && info.available) {
+            el('restoreSandboxBtn').classList.remove('hidden');
+            el('sandboxBackupInfo').textContent = t('webui.backup.sandboxAvailable', {
+              custom: info.customCount || 0,
+              installed: info.installedCount || 0,
+              date: info.exportedAt ? new Date(info.exportedAt).toLocaleString() : '-',
+            });
+          } else {
+            el('restoreSandboxBtn').classList.add('hidden');
+            el('sandboxBackupInfo').textContent = t('webui.backup.sandboxNone');
+          }
+        } catch (_) {
+          el('restoreSandboxBtn').classList.add('hidden');
+        }
+      }
+
+      function renderBackupReport(report) {
+        const box = el('backupReport');
+        box.innerHTML = '';
+        const lines = [
+          t('webui.backup.reportSummary', {
+            custom: report.totalCustomCount,
+            installed: report.totalInstalledCount,
+          }),
+          report.homeyChecked
+            ? t('webui.backup.reportHomeyChecked')
+            : t('webui.backup.reportHomeySkipped'),
+        ];
+        if (report.removedMissing && report.removedMissing.length > 0) {
+          lines.push(t('webui.backup.reportRemovedMissing', { apps: report.removedMissing.join(', ') }));
+        }
+        if (report.discoveredOnHomey && report.discoveredOnHomey.length > 0) {
+          lines.push(t('webui.backup.reportDiscovered', { apps: report.discoveredOnHomey.join(', ') }));
+        }
+        if (report.versionSynced && report.versionSynced.length > 0) {
+          const syncedStr = report.versionSynced.map((v) => v.id + ' (' + v.from + ' -> ' + v.to + ')').join(', ');
+          lines.push(t('webui.backup.reportVersionSynced', { apps: syncedStr }));
+        }
+        for (const line of lines) {
+          const p = document.createElement('div');
+          p.style.margin = '4px 0';
+          p.style.fontSize = '0.86rem';
+          p.textContent = line;
+          box.appendChild(p);
+        }
+        box.classList.remove('hidden');
+      }
+
+      async function runRestore(payload) {
+        const st = el('backupStatus');
+        el('restoreFileBtn').disabled = true;
+        el('restoreSandboxBtn').disabled = true;
+        st.className = 'form-status info';
+        st.textContent = t('webui.backup.restoring');
+        st.classList.remove('hidden');
+        el('backupReport').classList.add('hidden');
+        try {
+          const res = await apiFetch('/api/backup/restore', {
+            method: 'POST',
+            body: payload,
+          });
+          state.snapshot = res.snapshot;
+          renderSnapshot();
+          st.className = 'form-status ok';
+          st.textContent = t('webui.backup.restoreDone');
+          renderBackupReport(res.report);
+          showToast(t('webui.backup.restoreDone'), 'success');
+        } catch (err) {
+          const msg = t('webui.toasts.errorPrefix', { message: err.message });
+          st.className = 'form-status err';
+          st.textContent = msg;
+          showToast(msg, 'error');
+        } finally {
+          el('restoreFileBtn').disabled = false;
+          el('restoreSandboxBtn').disabled = false;
+        }
+      }
+
+      el('downloadBackupBtn').addEventListener('click', async () => {
+        try {
+          const data = await apiFetch('/api/backup');
+          const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'obtainium-homey-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(t('webui.backup.downloaded'), 'success');
+        } catch (err) {
+          showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      });
+
+      el('restoreFileBtn').addEventListener('click', async () => {
+        const fileInput = el('backupFileInput');
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          showToast(t('webui.backup.noFileSelected'), 'error');
+          return;
+        }
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          await runRestore({ backup: parsed });
+          fileInput.value = '';
+        } catch (err) {
+          showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      });
+
+      el('restoreSandboxBtn').addEventListener('click', async () => {
+        await runRestore({ fromSandbox: true });
       });
 
       el('copyWebLogsBtn').addEventListener('click', () => {

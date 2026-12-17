@@ -482,6 +482,47 @@ test('HttpServer serves Web UI, i18n, auth-protected JSON APIs, and SSE logs', a
     assert.equal(rmRes.json.snapshot.customApps.length, 0);
     assert.equal(rmRes.json.snapshot.installedApps.length, 1);
 
+    // Export backup via GET /api/backup
+    const backupRes = await reqJson('GET', '/api/backup', authHeaders);
+    assert.equal(backupRes.status, 200);
+    assert.equal(backupRes.json.schemaVersion, 1);
+    assert.ok(backupRes.json.installedApps['com.acme.widget']);
+
+    // Restore backup with live Homey reconciliation:
+    // - com.acme.widget is installed on Homey with newer version 1.2.0 -> versionSynced
+    // - com.gone.app is in backup but NOT on Homey -> removedMissing (yet kept in customApps!)
+    // - com.found.app is in customApps and installed on Homey (origin: 'sdk') -> discoveredOnHomey
+    manager.ssh.listInstalledHomeyApps = async () => ({
+      'com.acme.widget': { id: 'com.acme.widget', name: 'Acme Widget', version: '1.2.0', origin: 'sdk' },
+      'com.found.app': { id: 'com.found.app', name: 'Found App', version: '0.9.0', origin: 'sdk' },
+    });
+
+    const restoreRes = await reqJson('POST', '/api/backup/restore', authHeaders, {
+      skipUpdateCheck: true,
+      backup: {
+        schemaVersion: 1,
+        customApps: [
+          { id: 'com.gone.app', name: 'Gone App', repo: 'acme/gone-app' },
+          { id: 'com.found.app', name: 'Found App', repo: 'acme/found-app' },
+        ],
+        installedApps: {
+          'com.acme.widget': { id: 'com.acme.widget', name: 'Acme Widget', repo: 'acme/widget', version: '1.0.0' },
+          'com.gone.app': { id: 'com.gone.app', name: 'Gone App', repo: 'acme/gone-app', version: '1.0.0' },
+        },
+      },
+    });
+    assert.equal(restoreRes.status, 200);
+    assert.equal(restoreRes.json.report.homeyChecked, true);
+    assert.deepEqual(restoreRes.json.report.removedMissing, ['com.gone.app']);
+    assert.deepEqual(restoreRes.json.report.discoveredOnHomey, ['com.found.app']);
+    assert.equal(restoreRes.json.report.versionSynced.length, 1);
+    assert.equal(restoreRes.json.report.versionSynced[0].to, '1.2.0');
+    assert.equal(manager.installedApps['com.acme.widget'].version, '1.2.0');
+    assert.equal(Boolean(manager.installedApps['com.gone.app']), false);
+    assert.equal(manager.installedApps['com.found.app'].version, '0.9.0');
+    assert.ok(manager.customApps.some((c) => c.id === 'com.acme.widget'));
+    assert.ok(manager.customApps.some((c) => c.id === 'com.gone.app'));
+
     // Verify SSE live log stream delivers initial + newly emitted events
     const sseReceived = await new Promise((resolve, reject) => {
       const req = http.get(`${baseUrl}/api/logs?stream=1&token=secret-token`, (res) => {
