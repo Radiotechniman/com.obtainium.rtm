@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "apps": [
+    {
+      "id": "com.obtainium.rtm",
+      "name": "Obtainium for Homey",
+      "repo": "Radiotechniman/com.obtainium.rtm",
+      "ref": "main",
+      "subpath": "",
+      "runNpmInstall": true,
+      "description": "Install and update Homey SDK v3 apps directly from GitHub."
+    },
+    {
+      "id": "com.fuelprices.rtm",
+      "name": "Fuel Prices",
+      "repo": "Radiotechniman/com.fuelprices.rtm",
+      "ref": "main",
+      "subpath": "",
+      "runNpmInstall": true,
+      "description": "Track Dutch fuel prices per area or station (ANWB data)."
+    },
+    {
+      "id": "com.mqttpower.rtm",
+      "name": "MQTT Power & Energy",
+      "repo": "Radiotechniman/com.mqttpower",
+      "ref": "main",
+      "subpath": "",
+      "runNpmInstall": true,
+      "description": "Import Home Assistant energy (kWh) and power (W) sensors via MQTT with parent/child deduction."
+    },
+    {
+      "id": "com.logbug",
+      "name": "LogBug",
+      "repo": "Radiotechniman/com.logbug",
+      "ref": "main",
+      "subpath": "",
+      "runNpmInstall": true,
+      "description": "Advanced Flow Debugger & Logger for Homey."
+    },
+    {
+      "id": "it.arturoiafrate.heathchecks-io",
+      "name": "HealthChecks",
+      "repo": "Radiotechniman/homey.uptimerobot",
+      "ref": "main",
+      "subpath": "",
+      "runNpmInstall": true,
+      "description": "Unofficial Healthchecks.io cron job and internet connectivity monitoring for Homey Pro."
+    }
+  ]
+}

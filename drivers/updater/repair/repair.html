@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      color: #1e293b;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    h2 { font-size: 0.98rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; color: #475569; font-size: 0.84rem; line-height: 1.45; }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+    .pill strong { display: block; font-size: 0.72rem; color: #64748b; text-transform: uppercase; }
+    .pill.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .pill.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .pill.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: #475569; margin: 8px 0 4px; }
+    input[type="text"], input[type="password"], input[type="number"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #fff;
+      color: #0f172a;
+    }
+    .copy-field-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .copy-input {
+      flex: 1;
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem !important;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 0.85rem;
+    }
+    .btn {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn.success { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .copy-mini {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .status.ok { color: #15803d; }
+    .status.err { color: #dc2626; }
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .log-box {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 140px;
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      resize: vertical;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .ready-callout {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="statusTitle"></h2>
+    <div class="status-grid">
+      <div id="pillSsh" class="pill">
+        <strong id="pillSshLabel"></strong>
+        <span id="pillSshValue">...</span>
+      </div>
+      <div id="pillLogin" class="pill">
+        <strong id="pillLoginLabel"></strong>
+        <span id="pillLoginValue">...</span>
+      </div>
+      <div id="pillHomey" class="pill">
+        <strong id="pillHomeyLabel"></strong>
+        <span id="pillHomeyValue">...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 1: Zero-terminal Homey CLI Login -->
+  <div id="homeyLoginCard" class="card">
+    <h2 id="homeyLoginTitle"></h2>
+    <p id="homeyLoginDesc"></p>
+
+    <button id="startHomeyLoginBtn" class="btn primary" type="button" style="width:100%;"></button>
+
+    <div id="homeyLoginStepBox" class="hidden" style="margin-top:12px;">
+      <button id="athomLoginLink" class="btn success" type="button" style="width:100%;margin-bottom:8px;"></button>
+      <div class="copy-field-row">
+        <input id="athomLoginUrlField" class="copy-input" type="text" readonly>
+        <button id="copyAuthUrlBtn" class="copy-mini" type="button"></button>
+      </div>
+      <form id="homeyCodeForm">
+        <label for="homeyCodeInput" id="codeInputLabel"></label>
+        <input id="homeyCodeInput" type="text" autocomplete="off" required>
+        <button id="submitCodeBtn" class="btn primary" type="submit" style="width:100%;margin-top:8px;"></button>
+      </form>
+    </div>
+
+    <div id="loginStatus" class="status"></div>
+
+    <div id="homeySelectBox" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;">
+      <label for="homeySelect" id="homeySelectLabel"></label>
+      <select id="homeySelect"></select>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button id="selectHomeyBtn" class="btn primary" type="button" style="flex:2;"></button>
+        <button id="refreshHomeysBtn" class="btn" type="button" style="flex:1;"></button>
+      </div>
+      <div id="selectHomeyStatus" class="status"></div>
+    </div>
+  </div>
+
+  <!-- Card 2: SSH Initial Password / Key Repair / Re-run setup.sh -->
+  <form id="sshRepairForm" class="card">
+    <h2 id="sshRepairTitle"></h2>
+    <p id="sshRepairDesc"></p>
+
+    <div class="row">
+      <div>
+        <label for="sshHost" id="hostLabel"></label>
+        <input id="sshHost" type="text">
+      </div>
+      <div>
+        <label for="sshPort" id="portLabel"></label>
+        <input id="sshPort" type="number" value="22">
+      </div>
+      <div>
+        <label for="sshUser" id="userLabel"></label>
+        <input id="sshUser" type="text" value="homey">
+      </div>
+    </div>
+
+    <label for="sshPassword" id="passwordLabel"></label>
+    <input id="sshPassword" type="password" autocomplete="off">
+    <p id="passwordHint" style="font-size:0.78rem;color:#64748b;margin:4px 0 8px;"></p>
+
+    <label class="checkbox-row">
+      <input id="runSetupCheckbox" type="checkbox" checked>
+      <span id="runSetupLabel"></span>
+    </label>
+
+    <button id="sshRepairBtn" class="btn primary" type="submit" style="width:100%;"></button>
+    <div id="sshRepairStatus" class="status"></div>
+  </form>
+
+  <!-- Card 3: Copyable Logs -->
+  <div id="logCard" class="card hidden">
+    <div class="log-header">
+      <h2 id="logTitle" style="margin:0;"></h2>
+      <button id="copyLogBtn" class="copy-mini" type="button"></button>
+    </div>
+    <textarea id="logBox" class="log-box" readonly spellcheck="false"></textarea>
+  </div>
+
+  <div id="readyCallout" class="ready-callout hidden"></div>
+  <button id="doneBtn" class="btn success" type="button" style="width:100%;"></button>
+
+  <script>
+    (function () {
+      let translations = {};
+      let currentLoginUrl = '';
+      const el = (id) => document.getElementById(id);
+
+      function t(key, params) {
+        const parts = key.split('.');
+        let cur = translations;
+        for (const p of parts) {
+          if (cur && typeof cur === 'object' && p in cur) cur = cur[p];
+          else return key;
+        }
+        let s = typeof cur === 'string' ? cur : key;
+        if (params) {
+          s = s.replace(/__([a-zA-Z0-9_]+)__/g, (m, k) => (params[k] !== undefined ? String(params[k]) : m));
+        }
+        return s;
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function appendLog(msg, level) {
+        el('logCard').classList.remove('hidden');
+        const box = el('logBox');
+        const clean = String(msg || '').replace(/\x1B\[[0-9;]*[A-Za-z]/g, '');
+        const prefix = level === 'error' ? '[ERROR] ' : (level === 'warn' ? '[WARN] ' : '');
+        box.value = (box.value ? box.value + '\n' : '') + prefix + clean;
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderHomeySelector(homeys, selectedHomey, currentHomeyId) {
+        const list = Array.isArray(homeys) ? homeys : [];
+        const box = el('homeySelectBox');
+        const sel = el('homeySelect');
+        const st = el('selectHomeyStatus');
+
+        if (list.length === 0) {
+          box.classList.add('hidden');
+          return;
+        }
+
+        box.classList.remove('hidden');
+        sel.innerHTML = '';
+        const activeId = (selectedHomey && selectedHomey.id) || currentHomeyId || (list[0] && list[0].id) || '';
+
+        for (const h of list) {
+          const opt = document.createElement('option');
+          opt.value = h.id;
+          const isThis = currentHomeyId && h.id === currentHomeyId;
+          const meta = [h.platform, h.softwareVersion ? 'v' + h.softwareVersion : ''].filter(Boolean).join(' ');
+          opt.textContent = (h.name || h.id)
+            + (meta ? ' (' + meta + ')' : '')
+            + (isThis ? ' ★ ' + t('pair.homeySelect.thisHomey') : '');
+          if (h.id === activeId) opt.selected = true;
+          sel.appendChild(opt);
+        }
+
+        if (selectedHomey) {
+          st.className = 'status ok';
+          st.textContent = t('pair.homeySelect.activeLabel', { name: selectedHomey.name || selectedHomey.id });
+        } else {
+          st.className = 'status';
+          st.textContent = t('pair.homeySelect.choosePrompt');
+        }
+      }
+
+      function renderStatus(status) {
+        const sshPill = el('pillSsh');
+        const loginPill = el('pillLogin');
+        const homeyPill = el('pillHomey');
+
+        if (status && status.online) {
+          sshPill.className = 'pill ok';
+          el('pillSshValue').textContent = t('common.online') + ' (' + (status.nodeVersion || 'node') + ')';
+        } else {
+          sshPill.className = 'pill err';
+          el('pillSshValue').textContent = t('common.offline');
+        }
+
+        if (status && status.loggedIn) {
+          loginPill.className = 'pill ok';
+          el('pillLoginValue').textContent = status.user || t('pair.sshLogin.loginActive');
+        } else {
+          loginPill.className = 'pill warn';
+          el('pillLoginValue').textContent = t('repair.notLoggedIn');
+        }
+
+        if (status && status.selectedHomey) {
+          homeyPill.className = 'pill ok';
+          el('pillHomeyValue').textContent = status.selectedHomey.name || status.selectedHomey.id;
+        } else {
+          homeyPill.className = 'pill warn';
+          el('pillHomeyValue').textContent = t('repair.notSelected');
+        }
+      }
+
+      Homey.on('repair_log', (payload) => {
+        if (payload && payload.message) appendLog(payload.message, payload.level || 'info');
+      });
+
+      Homey.on('homey_login_url', ({ url }) => {
+        if (!url) return;
+        currentLoginUrl = url;
+        el('athomLoginUrlField').value = url;
+        el('homeyLoginStepBox').classList.remove('hidden');
+        el('loginStatus').className = 'status';
+        el('loginStatus').textContent = t('pair.homeyLogin.waitingForCode');
+        el('homeyCodeInput').focus();
+      });
+
+      el('athomLoginLink').addEventListener('click', () => {
+        if (!currentLoginUrl) return;
+        if (typeof Homey !== 'undefined' && typeof Homey.popup === 'function') {
+          Homey.popup(currentLoginUrl);
+        } else {
+          window.open(currentLoginUrl, '_blank', 'noopener,noreferrer');
+        }
+      });
+
+      Homey.on('homey_login_result', (res) => {
+        el('startHomeyLoginBtn').disabled = false;
+        el('submitCodeBtn').disabled = false;
+        if (res && res.ok) {
+          const info = res.info || {};
+          renderStatus(info);
+          renderHomeySelector(res.homeys, res.selectedHomey || info.selectedHomey, res.currentHomeyId);
+          el('homeyLoginStepBox').classList.add('hidden');
+          el('homeyCodeInput').value = '';
+          el('loginStatus').className = 'status ok';
+          el('loginStatus').textContent = t('pair.homeyLogin.success', { user: info.user || 'Athom' });
+        } else {
+          el('loginStatus').className = 'status err';
+          el('loginStatus').textContent = (res && res.error) || 'Login failed';
+        }
+      });
+
+      Homey.on('repair_setup_result', (res) => {
+        el('sshRepairBtn').disabled = false;
+        if (res && res.ok) {
+          el('sshPassword').value = '';
+          const info = res.info || {};
+          renderStatus(info);
+          if (info.loggedIn) {
+            renderHomeySelector(res.homeys, res.selectedHomey || info.selectedHomey, res.currentHomeyId);
+          }
+          el('sshRepairStatus').className = 'status ok';
+          el('sshRepairStatus').textContent = t('pair.sshLogin.setupAndVerifyDone', {
+            node: info.nodeVersion || '?',
+            homey: info.homeyVersion || '?',
+          });
+        } else {
+          el('sshRepairStatus').className = 'status err';
+          el('sshRepairStatus').textContent = (res && res.error) || 'Repair failed';
+        }
+      });
+
+      el('athomLoginUrlField').addEventListener('click', (ev) => ev.target.select());
+
+      el('copyAuthUrlBtn').addEventListener('click', () => {
+        el('athomLoginUrlField').select();
+        copyText(el('athomLoginUrlField').value);
+        el('copyAuthUrlBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyAuthUrlBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('copyLogBtn').addEventListener('click', () => {
+        el('logBox').focus();
+        el('logBox').select();
+        copyText(el('logBox').value);
+        el('copyLogBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyLogBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('startHomeyLoginBtn').addEventListener('click', async () => {
+        el('startHomeyLoginBtn').disabled = true;
+        el('loginStatus').className = 'status';
+        el('loginStatus').textContent = t('pair.homeyLogin.starting');
+        try {
+          await Homey.emit('start_homey_login');
+        } catch (err) {
+          el('startHomeyLoginBtn').disabled = false;
+          el('loginStatus').className = 'status err';
+          el('loginStatus').textContent = err.message || String(err);
+        }
+      });
+
+      el('homeyCodeForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        el('submitCodeBtn').disabled = true;
+        el('loginStatus').className = 'status';
+        el('loginStatus').textContent = t('pair.homeyLogin.submittingCode');
+        try {
+          await Homey.emit('submit_homey_login_code', { code: el('homeyCodeInput').value.trim() });
+        } catch (err) {
+          el('submitCodeBtn').disabled = false;
+          el('loginStatus').className = 'status err';
+          el('loginStatus').textContent = err.message || String(err);
+        }
+      });
+
+      el('selectHomeyBtn').addEventListener('click', async () => {
+        const homeyId = el('homeySelect').value;
+        const btn = el('selectHomeyBtn');
+        const st = el('selectHomeyStatus');
+        btn.disabled = true;
+        st.className = 'status';
+        st.textContent = t('pair.homeySelect.selecting');
+        try {
+          const res = await Homey.emit('select_homey', { homeyId });
+          const sel = res.selectedHomey || { id: homeyId, name: homeyId };
+          el('pillHomey').className = 'pill ok';
+          el('pillHomeyValue').textContent = sel.name || sel.id;
+          st.className = 'status ok';
+          st.textContent = t('pair.homeySelect.activeLabel', { name: sel.name || sel.id });
+          el('readyCallout').textContent = t('repair.allReadyClose', { name: sel.name || sel.id });
+          el('readyCallout').classList.remove('hidden');
+          try { el('doneBtn').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        } catch (err) {
+          st.className = 'status err';
+          st.textContent = err.message || String(err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      el('refreshHomeysBtn').addEventListener('click', async () => {
+        const btn = el('refreshHomeysBtn');
+        btn.disabled = true;
+        try {
+          const res = await Homey.emit('list_homeys');
+          renderHomeySelector(res.homeys, res.selectedHomey, res.currentHomeyId);
+          if (res.selectedHomey) {
+            el('pillHomey').className = 'pill ok';
+            el('pillHomeyValue').textContent = res.selectedHomey.name || res.selectedHomey.id;
+          }
+        } catch (err) {
+          el('selectHomeyStatus').className = 'status err';
+          el('selectHomeyStatus').textContent = err.message || String(err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      el('sshRepairForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        el('sshRepairBtn').disabled = true;
+        el('sshRepairStatus').className = 'status';
+        el('sshRepairStatus').textContent = t('pair.sshLogin.settingUp');
+        try {
+          const ack = await Homey.emit('repair_ssh_setup', {
+            host: el('sshHost').value.trim(),
+            port: Number(el('sshPort').value) || 22,
+            username: el('sshUser').value.trim() || 'homey',
+            password: el('sshPassword').value,
+            runSetup: el('runSetupCheckbox').checked,
+          });
+          if (ack && ack.started === false) {
+            el('sshRepairBtn').disabled = false;
+            el('sshRepairStatus').className = 'status err';
+            el('sshRepairStatus').textContent = ack.error || 'Error';
+          }
+        } catch (err) {
+          el('sshRepairBtn').disabled = false;
+          el('sshRepairStatus').className = 'status err';
+          el('sshRepairStatus').textContent = err.message || String(err);
+        }
+      });
+
+      el('doneBtn').addEventListener('click', () => {
+        Homey.emit('cancel_homey_login').catch(() => {});
+        Homey.done();
+      });
+
+      Homey.emit('get_repair_context').then((ctx) => {
+        translations = ctx.translations || {};
+        Homey.setTitle(t('repair.title'));
+
+        el('statusTitle').textContent = t('repair.statusTitle');
+        el('pillSshLabel').textContent = t('repair.sshLabel');
+        el('pillLoginLabel').textContent = t('repair.homeyCliLabel');
+        el('pillHomeyLabel').textContent = t('repair.activeHomeyLabel');
+        el('homeySelectLabel').textContent = t('pair.homeySelect.label');
+        el('selectHomeyBtn').textContent = t('pair.homeySelect.selectBtn');
+        el('refreshHomeysBtn').textContent = t('pair.homeySelect.refreshBtn');
+
+        el('homeyLoginTitle').textContent = t('pair.homeyLogin.title');
+        el('homeyLoginDesc').textContent = t('pair.homeyLogin.desc');
+        el('startHomeyLoginBtn').textContent = t('pair.homeyLogin.startBtn');
+        el('athomLoginLink').textContent = t('pair.homeyLogin.openLinkBtn');
+        el('copyAuthUrlBtn').textContent = t('common.copy');
+        el('codeInputLabel').textContent = t('pair.homeyLogin.codeLabel');
+        el('homeyCodeInput').placeholder = t('pair.homeyLogin.codePlaceholder');
+        el('submitCodeBtn').textContent = t('pair.homeyLogin.submitCodeBtn');
+
+        el('sshRepairTitle').textContent = t('repair.sshRepairTitle');
+        el('sshRepairDesc').textContent = t('repair.sshRepairDesc');
+        el('hostLabel').textContent = t('pair.sshWait.hostLabel');
+        el('portLabel').textContent = t('pair.sshWait.portLabel');
+        el('userLabel').textContent = t('pair.sshWait.userLabel');
+        el('passwordLabel').textContent = t('repair.passwordLabel');
+        el('sshPassword').placeholder = t('repair.passwordPlaceholder');
+        el('passwordHint').textContent = t('repair.passwordHint');
+        el('runSetupLabel').textContent = t('repair.runSetupLabel');
+        el('sshRepairBtn').textContent = t('repair.sshRepairBtn');
+
+        el('logTitle').textContent = t('pair.sshLogin.logTitle');
+        el('copyLogBtn').textContent = t('common.copy');
+        el('doneBtn').textContent = t('common.close');
+
+        el('sshHost').value = ctx.sshHost || '';
+        el('sshPort').value = ctx.sshPort || 22;
+        el('sshUser').value = ctx.sshUsername || 'homey';
+
+        if (ctx.mode === 'docker') {
+          el('homeyLoginCard').classList.add('hidden');
+          el('sshRepairForm').classList.add('hidden');
+        }
+
+        renderStatus(ctx.status || {});
+        if (ctx.status && ctx.status.loggedIn) {
+          renderHomeySelector(ctx.homeys, ctx.status.selectedHomey, ctx.currentHomeyId);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obtainium for Homey</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #fcd34d;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --success: #16a34a;
+        --warn-bg: #fffbeb;
+        --warn-border: #f59e0b;
+        --warn-text: #92400e;
+        --danger: #dc2626;
+        --danger-hover: #b91c1c;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"], input[type="password"] {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    select:focus, input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      filter: none;
+    }
+
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .warning-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .warning-banner strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.online { background: var(--success); }
+    .dot.offline { background: var(--danger); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .app-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .app-info {
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .app-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .app-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .app-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+
+    .app-desc {
+      margin: 6px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .app-versions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+
+    .badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .badge.update {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .app-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .link-btn {
+      text-decoration: none;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .link-btn:hover { color: var(--text); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    .field input[type="text"] {
+      width: 100%;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0;
+      font-size: 0.9rem;
+    }
+
+    .log-panel {
+      background: #0b1120;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      height: 320px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .log-line { margin: 2px 0; }
+    .log-time { color: #64748b; margin-right: 8px; }
+    .log-level-error { color: #f87171; }
+    .log-level-warn { color: #fbbf24; }
+    .log-level-success { color: #4ade80; }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .auth-box h2 { margin: 0 0 6px; }
+    .auth-box p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+    .auth-box input { width: 100%; margin-bottom: 12px; }
+    .auth-error { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; }
+
+    .toast-container {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 8px;
+      z-index: 60;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+
+    .form-status {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .form-status.ok { color: var(--success); }
+    .form-status.err { color: var(--danger); }
+    .form-status.info { color: var(--primary); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="authOverlay" class="auth-overlay hidden">
+    <form id="authForm" class="auth-box">
+      <h2 id="authTitle"></h2>
+      <p id="authSubtitle"></p>
+      <div id="authError" class="auth-error hidden"></div>
+      <input id="authTokenInput" type="password" autocomplete="current-password" required>
+      <button id="authSubmitBtn" type="submit" class="primary" style="width:100%;justify-content:center;"></button>
+    </form>
+  </div>
+
+  <div id="appRoot" class="container hidden">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">&#8595;</div>
+        <div>
+          <h1 id="brandTitle"></h1>
+          <p id="brandSubtitle"></p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <label for="langSelect" id="langLabel" style="font-size:0.84rem;color:var(--muted);"></label>
+        <select id="langSelect"></select>
+        <button id="logoutBtn" type="button" class="hidden"></button>
+      </div>
+    </header>
+
+    <div class="warning-banner" role="alert">
+      <strong id="storeWarningTitle"></strong>
+      <span id="storeWarningBody"></span>
+    </div>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label" id="statBackendLabel"></div>
+        <div class="stat-value" id="statBackendValue"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statUpdatesLabel"></div>
+        <div class="stat-value" id="statUpdatesValue">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statInstalledLabel"></div>
+        <div class="stat-value" id="statInstalledValue">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statReposLabel"></div>
+        <div class="stat-value" id="statReposValue">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statLastCheckLabel"></div>
+        <div class="stat-value" id="statLastCheckValue" style="font-size:1rem;">-</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="toolbar-actions">
+        <button id="checkNowBtn" type="button" class="primary"></button>
+        <button id="refreshListBtn" type="button"></button>
+        <button id="updateAllBtn" type="button" class="success hidden"></button>
+      </div>
+      <input id="searchInput" type="text" class="search-input">
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="installed" id="tabInstalled"></button>
+      <button class="tab-btn" data-tab="default" id="tabDefault"></button>
+      <button class="tab-btn" data-tab="custom" id="tabCustom"></button>
+      <button class="tab-btn" data-tab="logs" id="tabLogs"></button>
+    </nav>
+
+    <main>
+      <section id="panelInstalled">
+        <div id="installedList" class="app-list"></div>
+      </section>
+
+      <section id="panelDefault" class="hidden">
+        <div id="defaultList" class="app-list"></div>
+      </section>
+
+      <section id="panelCustom" class="hidden">
+        <div id="customList" class="app-list"></div>
+        <form id="addRepoForm" class="card">
+          <h2 id="formTitle"></h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="repoInput" id="repoLabel"></label>
+              <input id="repoInput" type="text" required>
+            </div>
+            <div class="field">
+              <label for="nameInput" id="nameLabel"></label>
+              <input id="nameInput" type="text">
+            </div>
+            <div class="field">
+              <label for="idInput" id="idLabel"></label>
+              <input id="idInput" type="text">
+            </div>
+            <div class="field">
+              <label for="refInput" id="refLabel"></label>
+              <input id="refInput" type="text">
+            </div>
+            <div class="field">
+              <label for="subpathInput" id="subpathLabel"></label>
+              <input id="subpathInput" type="text">
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input id="npmInstallCheckbox" type="checkbox" checked>
+            <span id="runNpmInstallLabel"></span>
+          </label>
+          <button id="addRepoSubmitBtn" type="submit" class="primary"></button>
+          <div id="addRepoStatus" class="form-status hidden"></div>
+        </form>
+      </section>
+
+      <section id="panelLogs" class="hidden">
+        <div class="log-header">
+          <span id="logStreamBadge" class="badge"></span>
+          <div style="display:flex;gap:8px;">
+            <button id="copyWebLogsBtn" type="button"></button>
+            <button id="clearLogsBtn" type="button"></button>
+          </div>
+        </div>
+        <div id="logPanel" class="log-panel"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function () {
+      const state = {
+        lang: localStorage.getItem('obtainium_lang') || (navigator.language || 'en').slice(0, 2).toLowerCase(),
+        translations: {},
+        availableLanguages: ['en', 'nl'],
+        token: sessionStorage.getItem('obtainium_token') || '',
+        authRequired: false,
+        activeTab: 'installed',
+        search: '',
+        snapshot: null,
+        logs: [],
+        lastLogId: 0,
+        eventSource: null,
+        pollTimer: null,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function t(key, params) {
+        const parts = key.split('.');
+        let cur = state.translations;
+        for (const p of parts) {
+          if (cur && typeof cur === 'object' && p in cur) {
+            cur = cur[p];
+          } else {
+            cur = undefined;
+            break;
+          }
+        }
+        let str = typeof cur === 'string' ? cur : key;
+        if (params) {
+          str = str.replace(/__([a-zA-Z0-9_]+)__/g, (m, k) => (params[k] !== undefined ? String(params[k]) : m));
+        }
+        return str;
+      }
+
+      function showToast(msg, type) {
+        const box = document.createElement('div');
+        box.className = 'toast' + (type ? ' ' + type : '');
+        box.textContent = msg;
+        el('toastContainer').appendChild(box);
+        setTimeout(() => box.remove(), 4200);
+      }
+
+      async function apiFetch(url, options) {
+        const opts = Object.assign({ headers: {} }, options || {});
+        if (state.token) {
+          opts.headers['Authorization'] = 'Bearer ' + state.token;
+        }
+        if (opts.body && typeof opts.body !== 'string') {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(opts.body);
+        }
+        const res = await fetch(url, opts);
+        if (res.status === 401) {
+          showAuthOverlay();
+          throw new Error(t('errors.unauthorized'));
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        }
+        return data;
+      }
+
+      async function loadLanguage(lang) {
+        const res = await fetch('/api/i18n/' + encodeURIComponent(lang));
+        const data = await res.json();
+        state.lang = data.lang;
+        state.translations = data.translations || {};
+        state.availableLanguages = data.availableLanguages || ['en', 'nl'];
+        state.authRequired = Boolean(data.authRequired);
+        localStorage.setItem('obtainium_lang', state.lang);
+        document.documentElement.lang = state.lang;
+        renderStaticText();
+        renderSnapshot();
+        renderLogs();
+      }
+
+      function renderStaticText() {
+        document.title = t('webui.title');
+        el('brandTitle').textContent = t('webui.title');
+        el('brandSubtitle').textContent = t('webui.subtitle');
+        el('langLabel').textContent = t('webui.languageLabel');
+        el('logoutBtn').textContent = t('webui.auth.logout');
+        el('logoutBtn').classList.toggle('hidden', !state.authRequired);
+
+        el('storeWarningTitle').textContent = t('webui.storeWarningTitle');
+        el('storeWarningBody').textContent = t('webui.storeWarningBody');
+
+        el('authTitle').textContent = t('webui.auth.title');
+        el('authSubtitle').textContent = t('webui.auth.subtitle');
+        el('authTokenInput').placeholder = t('webui.auth.tokenPlaceholder');
+        el('authSubmitBtn').textContent = t('webui.auth.submit');
+
+        el('statBackendLabel').textContent = t('webui.stats.backend');
+        el('statUpdatesLabel').textContent = t('webui.stats.updates');
+        el('statInstalledLabel').textContent = t('webui.stats.installed');
+        el('statReposLabel').textContent = t('webui.stats.repos');
+        el('statLastCheckLabel').textContent = t('webui.stats.lastCheck');
+
+        el('checkNowBtn').textContent = t('webui.actions.checkNow');
+        el('refreshListBtn').textContent = t('webui.actions.refreshList');
+        el('searchInput').placeholder = t('webui.searchPlaceholder');
+
+        el('tabLogs').textContent = t('webui.tabs.logs');
+        el('copyWebLogsBtn').textContent = t('common.copy');
+        el('clearLogsBtn').textContent = t('webui.actions.clearLogs');
+
+        el('formTitle').textContent = t('webui.form.title');
+        el('repoLabel').textContent = t('webui.form.repoLabel');
+        el('repoInput').placeholder = t('webui.form.repoPlaceholder');
+        el('nameLabel').textContent = t('webui.form.nameLabel');
+        el('nameInput').placeholder = t('webui.form.namePlaceholder');
+        el('idLabel').textContent = t('webui.form.idLabel');
+        el('idInput').placeholder = t('webui.form.idPlaceholder');
+        el('refLabel').textContent = t('webui.form.refLabel');
+        el('refInput').placeholder = t('webui.form.refPlaceholder');
+        el('subpathLabel').textContent = t('webui.form.subpathLabel');
+        el('subpathInput').placeholder = t('webui.form.subpathPlaceholder');
+        el('runNpmInstallLabel').textContent = t('webui.form.runNpmInstallLabel');
+        el('addRepoSubmitBtn').textContent = t('webui.form.submit');
+
+        const sel = el('langSelect');
+        sel.innerHTML = '';
+        for (const code of state.availableLanguages) {
+          const opt = document.createElement('option');
+          opt.value = code;
+          opt.textContent = code.toUpperCase();
+          if (code === state.lang) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+
+      function filterApps(list) {
+        const q = state.search.trim().toLowerCase();
+        if (!q) return list;
+        return list.filter((a) =>
+          (a.name || '').toLowerCase().includes(q)
+          || (a.id || '').toLowerCase().includes(q)
+          || (a.repo || '').toLowerCase().includes(q)
+        );
+      }
+
+      function buildAppCard(app, showRemove) {
+        const card = document.createElement('div');
+        card.className = 'app-card';
+
+        const info = document.createElement('div');
+        info.className = 'app-info';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'app-title-row';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'app-name';
+        nameEl.textContent = app.name;
+        titleRow.appendChild(nameEl);
+
+        const srcBadge = document.createElement('span');
+        srcBadge.className = 'badge';
+        srcBadge.textContent = app.source === 'custom'
+          ? t('webui.badges.customSource')
+          : (app.source === 'default' ? t('webui.badges.defaultSource') : t('webui.badges.installed'));
+        titleRow.appendChild(srcBadge);
+
+        if (app.installed) {
+          const stBadge = document.createElement('span');
+          stBadge.className = 'badge ' + (app.updateAvailable ? 'update' : 'ok');
+          stBadge.textContent = app.updateAvailable
+            ? t('webui.badges.updateAvailable')
+            : t('webui.badges.upToDate');
+          titleRow.appendChild(stBadge);
+        }
+
+        if (app.runNpmInstall) {
+          const npmBadge = document.createElement('span');
+          npmBadge.className = 'badge';
+          npmBadge.textContent = t('webui.badges.npmInstall');
+          titleRow.appendChild(npmBadge);
+        }
+
+        info.appendChild(titleRow);
+
+        const meta = document.createElement('div');
+        meta.className = 'app-meta';
+        meta.textContent = app.id + ' · ' + app.repo;
+        info.appendChild(meta);
+
+        if (app.description) {
+          const desc = document.createElement('p');
+          desc.className = 'app-desc';
+          desc.textContent = app.description;
+          info.appendChild(desc);
+        }
+
+        const versions = document.createElement('div');
+        versions.className = 'app-versions';
+        if (app.installed) {
+          const cur = document.createElement('span');
+          cur.textContent = t('webui.versions.current') + ': ' + (app.installedVersion || t('webui.versions.unknown'));
+          versions.appendChild(cur);
+        }
+        const lat = document.createElement('span');
+        lat.textContent = t('webui.versions.latest') + ': ' + (app.latestVersion || t('webui.versions.unknown'));
+        versions.appendChild(lat);
+        if (app.ref) {
+          const refEl = document.createElement('span');
+          refEl.textContent = t('webui.versions.ref') + ': ' + app.ref;
+          versions.appendChild(refEl);
+        }
+        if (app.subpath) {
+          const subEl = document.createElement('span');
+          subEl.textContent = t('webui.versions.subpath') + ': ' + app.subpath;
+          versions.appendChild(subEl);
+        }
+        info.appendChild(versions);
+
+        const actions = document.createElement('div');
+        actions.className = 'app-actions';
+
+        if (app.releaseUrl) {
+          const gh = document.createElement('a');
+          gh.className = 'link-btn';
+          gh.href = app.releaseUrl;
+          gh.target = '_blank';
+          gh.rel = 'noopener noreferrer';
+          gh.textContent = t('webui.actions.openGithub');
+          actions.appendChild(gh);
+        }
+
+        const busy = Boolean(state.snapshot && state.snapshot.busy);
+        const installBtn = document.createElement('button');
+        installBtn.type = 'button';
+        installBtn.disabled = busy;
+        if (busy && state.snapshot.installingAppId === app.id) {
+          installBtn.textContent = t('webui.badges.busy');
+        } else if (app.updateAvailable) {
+          installBtn.className = 'primary';
+          installBtn.textContent = t('webui.actions.update');
+        } else if (app.installed) {
+          installBtn.textContent = t('webui.actions.reinstall');
+        } else {
+          installBtn.className = 'primary';
+          installBtn.textContent = t('webui.actions.install');
+        }
+        installBtn.addEventListener('click', () => handleInstall(app));
+        actions.appendChild(installBtn);
+
+        if (showRemove) {
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'danger';
+          rmBtn.textContent = t('webui.actions.remove');
+          rmBtn.addEventListener('click', () => handleRemoveCustom(app));
+          actions.appendChild(rmBtn);
+        }
+
+        card.appendChild(info);
+        card.appendChild(actions);
+        return card;
+      }
+
+      function renderList(containerId, items, emptyKey, showRemove) {
+        const container = el(containerId);
+        container.innerHTML = '';
+        const filtered = filterApps(items || []);
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = t(emptyKey);
+          container.appendChild(empty);
+          return;
+        }
+        for (const app of filtered) {
+          container.appendChild(buildAppCard(app, showRemove));
+        }
+      }
+
+      function renderSnapshot() {
+        const snap = state.snapshot;
+        if (!snap) return;
+
+        const modeText = snap.backend.mode === 'docker' ? t('common.dockerMode') : t('common.sshMode');
+        const statusText = snap.backend.online ? t('common.online') : t('common.offline');
+        const backendVal = el('statBackendValue');
+        backendVal.innerHTML = '';
+        const dot = document.createElement('span');
+        dot.className = 'dot ' + (snap.backend.online ? 'online' : 'offline');
+        const label = document.createElement('span');
+        label.style.fontSize = '0.95rem';
+        label.textContent = statusText + ' (' + snap.backend.mode.toUpperCase() + ')';
+        label.title = modeText + (snap.backend.error ? ' — ' + snap.backend.error : '');
+        backendVal.appendChild(dot);
+        backendVal.appendChild(label);
+
+        el('statUpdatesValue').textContent = String(snap.stats.updatesAvailable);
+        el('statInstalledValue').textContent = String(snap.stats.installedCount);
+        el('statReposValue').textContent = String(snap.stats.reposCount);
+        el('statLastCheckValue').textContent = snap.stats.lastCheck || t('common.never');
+
+        el('tabInstalled').textContent = t('webui.tabs.installed', { count: snap.installedApps.length });
+        el('tabDefault').textContent = t('webui.tabs.default', { count: snap.defaultApps.length });
+        el('tabCustom').textContent = t('webui.tabs.custom', { count: snap.customApps.length });
+
+        const updateAllBtn = el('updateAllBtn');
+        updateAllBtn.textContent = t('webui.actions.updateAll', { count: snap.stats.updatesAvailable });
+        updateAllBtn.classList.toggle('hidden', snap.stats.updatesAvailable === 0);
+        updateAllBtn.disabled = Boolean(snap.busy);
+
+        renderList('installedList', snap.installedApps, 'webui.empty.installed', false);
+        renderList('defaultList', snap.defaultApps, 'webui.empty.default', false);
+        renderList('customList', snap.customApps, 'webui.empty.custom', true);
+      }
+
+      function renderLogs() {
+        const panel = el('logPanel');
+        panel.innerHTML = '';
+        if (state.logs.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.color = '#64748b';
+          empty.textContent = t('webui.empty.logs');
+          panel.appendChild(empty);
+          return;
+        }
+        for (const entry of state.logs) {
+          const row = document.createElement('div');
+          row.className = 'log-line log-level-' + (entry.level || 'info');
+          const time = document.createElement('span');
+          time.className = 'log-time';
+          const d = new Date(entry.timestamp);
+          time.textContent = isNaN(d.getTime()) ? '' : d.toLocaleTimeString();
+          const msg = document.createElement('span');
+          msg.textContent = entry.message;
+          row.appendChild(time);
+          row.appendChild(msg);
+          panel.appendChild(row);
+        }
+        panel.scrollTop = panel.scrollHeight;
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        el('panelInstalled').classList.toggle('hidden', tab !== 'installed');
+        el('panelDefault').classList.toggle('hidden', tab !== 'default');
+        el('panelCustom').classList.toggle('hidden', tab !== 'custom');
+        el('panelLogs').classList.toggle('hidden', tab !== 'logs');
+      }
+
+      async function fetchApps() {
+        const snap = await apiFetch('/api/apps');
+        state.snapshot = snap;
+        renderSnapshot();
+      }
+
+      function connectLogStream() {
+        disconnectLogStream();
+        const url = '/api/logs?stream=1' + (state.token ? '&token=' + encodeURIComponent(state.token) : '');
+        try {
+          const es = new EventSource(url);
+          state.eventSource = es;
+          es.addEventListener('open', () => {
+            el('logStreamBadge').textContent = t('webui.logStream.connected');
+          });
+          es.addEventListener('init', (ev) => {
+            const payload = JSON.parse(ev.data);
+            state.logs = payload.logs || [];
+            if (state.logs.length) state.lastLogId = state.logs[state.logs.length - 1].id;
+            renderLogs();
+          });
+          es.addEventListener('log', (ev) => {
+            const entry = JSON.parse(ev.data);
+            state.logs.push(entry);
+            if (state.logs.length > 500) state.logs.shift();
+            state.lastLogId = entry.id;
+            renderLogs();
+          });
+          es.addEventListener('clear', () => {
+            state.logs = [];
+            renderLogs();
+          });
+          es.addEventListener('state', () => {
+            fetchApps().catch(() => {});
+          });
+          es.addEventListener('error', () => {
+            es.close();
+            state.eventSource = null;
+            startLogPolling();
+          });
+        } catch (_) {
+          startLogPolling();
+        }
+      }
+
+      function startLogPolling() {
+        el('logStreamBadge').textContent = t('webui.logStream.polling');
+        if (state.pollTimer) clearInterval(state.pollTimer);
+        state.pollTimer = setInterval(async () => {
+          try {
+            const data = await apiFetch('/api/logs?since=' + state.lastLogId);
+            if (Array.isArray(data.logs) && data.logs.length > 0) {
+              state.logs.push(...data.logs);
+              if (state.logs.length > 500) state.logs = state.logs.slice(-500);
+              state.lastLogId = state.logs[state.logs.length - 1].id;
+              renderLogs();
+            }
+          } catch (_) {
+            // ignore transient errors
+          }
+        }, 2500);
+      }
+
+      function disconnectLogStream() {
+        if (state.eventSource) {
+          state.eventSource.close();
+          state.eventSource = null;
+        }
+        if (state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+      }
+
+      async function handleInstall(app) {
+        switchTab('logs');
+        showToast(t('webui.toasts.installStarted', { name: app.name }));
+        try {
+          const res = await apiFetch('/api/install', {
+            method: 'POST',
+            body: { appId: app.id },
+          });
+          state.snapshot = res.snapshot;
+          renderSnapshot();
+          showToast(t('webui.toasts.installDone', { name: app.name }), 'success');
+        } catch (err) {
+          showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      }
+
+      async function handleRemoveCustom(app) {
+        if (!window.confirm(t('webui.confirmRemove', { name: app.name }))) return;
+        try {
+          const res = await apiFetch('/api/apps/custom', {
+            method: 'POST',
+            body: { action: 'remove', id: app.id },
+          });
+          state.snapshot = res.snapshot;
+          renderSnapshot();
+          showToast(t('webui.toasts.repoRemoved', { repo: app.repo }), 'success');
+        } catch (err) {
+          showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      }
+
+      function showAuthOverlay(errorMsg) {
+        disconnectLogStream();
+        el('appRoot').classList.add('hidden');
+        el('authOverlay').classList.remove('hidden');
+        if (errorMsg) {
+          el('authError').textContent = errorMsg;
+          el('authError').classList.remove('hidden');
+        } else {
+          el('authError').classList.add('hidden');
+        }
+      }
+
+      async function bootAuthenticated() {
+        el('authOverlay').classList.add('hidden');
+        el('appRoot').classList.remove('hidden');
+        await fetchApps();
+        connectLogStream();
+      }
+
+      // Wire DOM events
+      el('langSelect').addEventListener('change', (ev) => {
+        loadLanguage(ev.target.value);
+      });
+
+      el('logoutBtn').addEventListener('click', () => {
+        state.token = '';
+        sessionStorage.removeItem('obtainium_token');
+        showAuthOverlay();
+      });
+
+      el('authForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        state.token = el('authTokenInput').value.trim();
+        sessionStorage.setItem('obtainium_token', state.token);
+        try {
+          await bootAuthenticated();
+        } catch (_) {
+          state.token = '';
+          sessionStorage.removeItem('obtainium_token');
+          showAuthOverlay(t('webui.auth.invalidToken'));
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      el('searchInput').addEventListener('input', (ev) => {
+        state.search = ev.target.value;
+        renderSnapshot();
+      });
+
+      el('checkNowBtn').addEventListener('click', async () => {
+        showToast(t('webui.toasts.checkStarted'));
+        try {
+          const res = await apiFetch('/api/check', { method: 'POST', body: {} });
+          state.snapshot = res.snapshot;
+          renderSnapshot();
+          showToast(t('webui.toasts.checkDone'), 'success');
+        } catch (err) {
+          showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      });
+
+      el('refreshListBtn').addEventListener('click', async () => {
+        try {
+          const res = await apiFetch('/api/check', {
+            method: 'POST',
+            body: { onlyRefreshDefaultList: true },
+          });
+          state.snapshot = res.snapshot;
+          renderSnapshot();
+          showToast(t('webui.toasts.listRefreshed'), 'success');
+        } catch (err) {
+          showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      });
+
+      el('updateAllBtn').addEventListener('click', async () => {
+        switchTab('logs');
+        showToast(t('webui.toasts.updateAllStarted'));
+        try {
+          const res = await apiFetch('/api/install', {
+            method: 'POST',
+            body: { all: true },
+          });
+          state.snapshot = res.snapshot;
+          renderSnapshot();
+          showToast(t('webui.toasts.checkDone'), 'success');
+        } catch (err) {
+          showToast(t('webui.toasts.errorPrefix', { message: err.message }), 'error');
+        }
+      });
+
+      el('addRepoForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const btn = el('addRepoSubmitBtn');
+        const st = el('addRepoStatus');
+        const payload = {
+          repo: el('repoInput').value.trim(),
+          name: el('nameInput').value.trim(),
+          id: el('idInput').value.trim(),
+          ref: el('refInput').value.trim(),
+          subpath: el('subpathInput').value.trim(),
+          runNpmInstall: el('npmInstallCheckbox').checked,
+        };
+        btn.disabled = true;
+        btn.textContent = t('webui.form.submitting');
+        st.className = 'form-status info';
+        st.textContent = t('webui.form.submitting');
+        st.classList.remove('hidden');
+        try {
+          const res = await apiFetch('/api/apps/custom', {
+            method: 'POST',
+            body: payload,
+          });
+          state.snapshot = res.snapshot;
+          renderSnapshot();
+          el('addRepoForm').reset();
+          el('npmInstallCheckbox').checked = true;
+          const addedMsg = t('webui.toasts.repoAdded', { repo: res.added.name + ' (' + res.added.repo + ')' });
+          st.className = 'form-status ok';
+          st.textContent = addedMsg;
+          showToast(addedMsg, 'success');
+          try { el('customList').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+        } catch (err) {
+          const errMsg = t('webui.toasts.errorPrefix', { message: err.message });
+          st.className = 'form-status err';
+          st.textContent = errMsg;
+          showToast(errMsg, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = t('webui.form.submit');
+        }
+      });
+
+      el('copyWebLogsBtn').addEventListener('click', () => {
+        const text = state.logs.map((l) => '[' + (l.timestamp || '') + '] ' + (l.message || '')).join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        el('copyWebLogsBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyWebLogsBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('clearLogsBtn').addEventListener('click', async () => {
+        await apiFetch('/api/logs/clear', { method: 'POST', body: {} }).catch(() => {});
+        state.logs = [];
+        renderLogs();
+      });
+
+      // Initialize
+      (async function init() {
+        await loadLanguage(state.lang);
+        if (state.authRequired && !state.token) {
+          showAuthOverlay();
+          return;
+        }
+        try {
+          await bootAuthenticated();
+        } catch (_) {
+          showAuthOverlay();
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

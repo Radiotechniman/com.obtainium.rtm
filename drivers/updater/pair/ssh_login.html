@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      color: #1e293b;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    h2 { font-size: 0.98rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; color: #475569; font-size: 0.84rem; line-height: 1.45; }
+    .copy-field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .copy-input {
+      flex: 1;
+      width: 100%;
+      box-sizing: border-box;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .copy-input.ok-input {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #86efac;
+      font-weight: 700;
+    }
+    .copy-mini {
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .progress-box.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .progress-box.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .progress-box.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .status-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #93c5fd;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: #475569; margin: 8px 0 4px; }
+    input[type="password"], input[type="text"].regular-input, select.regular-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: #0f172a;
+    }
+    .btn {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn.success { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn.ready-pulse {
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.28);
+    }
+    .ready-callout {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .status.ok { color: #15803d; }
+    .status.err { color: #dc2626; }
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .log-box {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 150px;
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      resize: vertical;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .footer-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .footer-actions .btn { flex: 1; }
+    .hidden { display: none !important; }
+    details { margin-top: 10px; font-size: 0.82rem; }
+    summary { cursor: pointer; color: #2563eb; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="copy-field-row">
+      <input id="connectedTargetField" class="copy-input ok-input" type="text" readonly>
+      <button id="copyTargetBtn" class="copy-mini" type="button"></button>
+    </div>
+    <div id="progressBox" class="progress-box">
+      <div id="spinner" class="spinner"></div>
+      <div id="statusCheck" class="status-check">&#10003;</div>
+      <div id="progressText"></div>
+    </div>
+    <div id="retryRow" class="hidden" style="margin-top:10px;">
+      <button id="retryAutoBtn" class="btn primary" type="button" style="width:100%;"></button>
+    </div>
+  </div>
+
+  <form id="passwordForm" class="card hidden">
+    <h2 id="loginTitle"></h2>
+    <p id="loginDesc"></p>
+
+    <label for="sshPassword" id="passwordLabel"></label>
+    <input id="sshPassword" type="password" autocomplete="current-password" required>
+    <p id="passwordHint" style="font-size:0.78rem;color:#64748b;margin:4px 0 8px;"></p>
+
+    <details>
+      <summary id="defaultAppsToggle"></summary>
+      <label for="defaultAppsUrl" id="defaultAppsUrlLabel"></label>
+      <input id="defaultAppsUrl" type="text" class="regular-input">
+    </details>
+
+    <div style="margin-top:12px;">
+      <button id="loginSubmitBtn" class="btn primary" type="submit" style="width:100%;"></button>
+    </div>
+    <div id="passwordError" class="status err hidden"></div>
+  </form>
+
+  <div id="homeyLoginCard" class="card hidden">
+    <h2 id="homeyLoginTitle"></h2>
+    <p id="homeyLoginDesc"></p>
+
+    <button id="startHomeyLoginBtn" class="btn primary" type="button" style="width:100%;"></button>
+
+    <div id="homeyLoginStepBox" class="hidden" style="margin-top:12px;">
+      <button id="athomLoginLink" class="btn success" type="button" style="width:100%;margin-bottom:8px;"></button>
+      <div class="copy-field-row">
+        <input id="athomLoginUrlField" class="copy-input" type="text" readonly>
+        <button id="copyAuthUrlBtn" class="copy-mini" type="button"></button>
+      </div>
+      <form id="homeyCodeForm">
+        <label for="homeyCodeInput" id="codeInputLabel"></label>
+        <input id="homeyCodeInput" type="text" class="regular-input" autocomplete="off" required>
+        <button id="submitCodeBtn" class="btn primary" type="submit" style="width:100%;margin-top:8px;"></button>
+      </form>
+    </div>
+
+    <div id="verifyStatus" class="status"></div>
+
+    <div id="homeySelectBox" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;">
+      <label for="homeySelect" id="homeySelectLabel"></label>
+      <select id="homeySelect" class="regular-input"></select>
+      <button id="selectHomeyBtn" class="btn primary" type="button" style="width:100%;margin-top:8px;"></button>
+      <div id="selectHomeyStatus" class="status"></div>
+    </div>
+
+    <details>
+      <summary id="manualTerminalToggle"></summary>
+      <div class="copy-field-row" style="margin-top:8px;">
+        <input id="loginCmd" class="copy-input" type="text" readonly>
+        <button id="copyCmdBtn" class="copy-mini" type="button"></button>
+      </div>
+      <button id="verifyBtn" class="btn" type="button" style="width:100%;"></button>
+    </details>
+  </div>
+
+  <div id="logCard" class="card hidden">
+    <div class="log-header">
+      <h2 id="logTitle" style="margin:0;"></h2>
+      <button id="copyLogBtn" class="copy-mini" type="button"></button>
+    </div>
+    <textarea id="logBox" class="log-box" readonly spellcheck="false"></textarea>
+  </div>
+
+  <div id="readyCallout" class="ready-callout hidden"></div>
+
+  <div class="footer-actions">
+    <button id="backBtn" class="btn" type="button"></button>
+    <button id="continueBtn" class="btn success" type="button" disabled></button>
+  </div>
+
+  <script>
+    (function () {
+      let translations = {};
+      let sshInfo = { host: '', username: 'homey', port: 22 };
+      let currentLoginUrl = '';
+      const el = (id) => document.getElementById(id);
+
+      function t(key, params) {
+        const parts = key.split('.');
+        let cur = translations;
+        for (const p of parts) {
+          if (cur && typeof cur === 'object' && p in cur) cur = cur[p];
+          else return key;
+        }
+        let s = typeof cur === 'string' ? cur : key;
+        if (params) {
+          s = s.replace(/__([a-zA-Z0-9_]+)__/g, (m, k) => (params[k] !== undefined ? String(params[k]) : m));
+        }
+        return s;
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function appendLog(msg, level) {
+        el('logCard').classList.remove('hidden');
+        const box = el('logBox');
+        const clean = String(msg || '').replace(/\x1B\[[0-9;]*[A-Za-z]/g, '');
+        const prefix = level === 'error' ? '[ERROR] ' : (level === 'warn' ? '[WARN] ' : '');
+        box.value = (box.value ? box.value + '\n' : '') + prefix + clean;
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function setProgress(state, text) {
+        const box = el('progressBox');
+        const sp = el('spinner');
+        const chk = el('statusCheck');
+        const isBusy = state === 'busy';
+        box.className = 'progress-box' + (state && !isBusy ? ' ' + state : '');
+        sp.classList.toggle('hidden', !isBusy);
+        sp.style.display = isBusy ? 'block' : 'none';
+        sp.style.animation = isBusy ? 'spin 0.9s linear infinite' : 'none';
+        chk.style.display = state === 'ok' ? 'flex' : 'none';
+        el('progressText').textContent = text;
+      }
+
+      function renderLoginCmd() {
+        const host = sshInfo.host || '<homey-ip>';
+        const user = sshInfo.username || 'homey';
+        const port = Number(sshInfo.port) || 22;
+        const portArg = port !== 22 ? ' -p ' + port : '';
+        el('loginCmd').value = 'ssh -t' + portArg + ' ' + user + '@' + host + ' "homey login"';
+      }
+
+      function markAllReady(homeyName) {
+        const msg = t('pair.homeySelect.allReadyNext', { name: homeyName || 'Homey' });
+        setProgress('ok', msg);
+        el('readyCallout').textContent = msg;
+        el('readyCallout').classList.remove('hidden');
+        el('continueBtn').disabled = false;
+        el('continueBtn').classList.add('ready-pulse');
+        try {
+          el('continueBtn').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (_) {}
+      }
+
+      function renderHomeySelector(homeys, selectedHomey, currentHomeyId) {
+        const list = Array.isArray(homeys) ? homeys : [];
+        const box = el('homeySelectBox');
+        const sel = el('homeySelect');
+        const st = el('selectHomeyStatus');
+
+        if (list.length === 0) {
+          box.classList.add('hidden');
+          return;
+        }
+
+        sel.innerHTML = '';
+        const activeId = (selectedHomey && selectedHomey.id) || currentHomeyId || (list[0] && list[0].id) || '';
+
+        for (const h of list) {
+          const opt = document.createElement('option');
+          opt.value = h.id;
+          const isThis = currentHomeyId && h.id === currentHomeyId;
+          const meta = [h.platform, h.softwareVersion ? 'v' + h.softwareVersion : ''].filter(Boolean).join(' ');
+          opt.textContent = (h.name || h.id)
+            + (meta ? ' (' + meta + ')' : '')
+            + (isThis ? ' ★ ' + t('pair.homeySelect.thisHomey') : '');
+          if (h.id === activeId) opt.selected = true;
+          sel.appendChild(opt);
+        }
+
+        // Always show Homey selector box once Homeys are loaded so user can see/confirm or switch Homey
+        box.classList.remove('hidden');
+
+        if (selectedHomey) {
+          st.className = 'status ok';
+          st.textContent = t('pair.homeySelect.activeLabel', { name: selectedHomey.name || selectedHomey.id });
+          markAllReady(selectedHomey.name || selectedHomey.id);
+        } else {
+          st.className = 'status';
+          st.textContent = t('pair.homeySelect.choosePrompt');
+        }
+      }
+
+      async function triggerHomeyLogin() {
+        el('startHomeyLoginBtn').disabled = true;
+        el('verifyStatus').className = 'status';
+        el('verifyStatus').textContent = t('pair.homeyLogin.starting');
+        try {
+          await Homey.emit('start_homey_login');
+        } catch (err) {
+          el('startHomeyLoginBtn').disabled = false;
+          el('verifyStatus').className = 'status err';
+          el('verifyStatus').textContent = err.message || String(err);
+        }
+      }
+
+      function handleSetupResult(res) {
+        if (res && res.ok) {
+          el('sshPassword').value = '';
+          el('passwordForm').classList.add('hidden');
+          el('retryRow').classList.add('hidden');
+          const info = res.info || {};
+          setProgress('ok', t('pair.sshLogin.setupAndVerifyDone', {
+            node: info.nodeVersion || '?',
+            homey: info.homeyVersion || '?',
+          }));
+          el('homeyLoginCard').classList.remove('hidden');
+          if (info.loggedIn) {
+            el('verifyStatus').className = 'status ok';
+            el('verifyStatus').textContent = t('pair.sshLogin.loginActiveUser', { user: info.user || '' });
+            el('startHomeyLoginBtn').classList.add('hidden');
+            renderHomeySelector(res.homeys, res.selectedHomey || info.selectedHomey, res.currentHomeyId);
+          } else {
+            el('startHomeyLoginBtn').classList.remove('hidden');
+            // Automatically start Homey CLI login so the Athom login link appears immediately
+            triggerHomeyLogin();
+          }
+          el('continueBtn').disabled = false;
+          return;
+        }
+
+        if (res && res.needsPassword) {
+          const isAuto = Boolean(res.autoAttempt);
+          const errMsg = res.error || t('pair.sshLogin.autoLoginNeedsPassword');
+          appendLog(errMsg, isAuto ? 'warn' : 'error');
+          setProgress(isAuto ? 'warn' : 'err', errMsg);
+          if (res.passwordChangeRequired) {
+            el('loginTitle').textContent = t('pair.sshLogin.initialPasswordTitle');
+            el('loginDesc').textContent = t('pair.sshLogin.initialPasswordDesc');
+          } else {
+            el('loginTitle').textContent = t('pair.sshLogin.loginTitle');
+            el('loginDesc').textContent = t('pair.sshLogin.loginDesc');
+          }
+          el('passwordForm').classList.remove('hidden');
+          if (!isAuto) {
+            el('passwordError').textContent = errMsg;
+            el('passwordError').classList.remove('hidden');
+          }
+          el('loginSubmitBtn').disabled = false;
+          el('sshPassword').focus();
+          el('sshPassword').select();
+          return;
+        }
+
+        const errMsg = (res && res.error) || 'Unexpected error';
+        appendLog(errMsg, 'error');
+        setProgress('err', errMsg);
+        el('retryRow').classList.remove('hidden');
+        el('loginSubmitBtn').disabled = false;
+      }
+
+      async function runLoginAndBootstrap(password, autoAttempt) {
+        el('retryRow').classList.add('hidden');
+        el('passwordError').classList.add('hidden');
+        el('loginSubmitBtn').disabled = true;
+
+        setProgress(
+          'busy',
+          autoAttempt ? t('pair.sshLogin.autoTrying') : t('pair.sshLogin.settingUp')
+        );
+
+        try {
+          const ack = await Homey.emit('ssh_login_and_bootstrap', {
+            password: password || '',
+            autoAttempt: Boolean(autoAttempt),
+            defaultAppsUrl: el('defaultAppsUrl').value.trim(),
+          });
+          if (ack && ack.started === false) {
+            handleSetupResult({ ok: false, error: ack.error });
+          }
+        } catch (err) {
+          handleSetupResult({ ok: false, error: err.message || String(err) });
+        }
+      }
+
+      Homey.on('pair_log', (payload) => {
+        if (payload && payload.message) appendLog(payload.message, payload.level || 'info');
+      });
+
+      Homey.on('pair_setup_result', (res) => {
+        handleSetupResult(res);
+      });
+
+      Homey.on('homey_login_url', ({ url }) => {
+        if (!url) return;
+        currentLoginUrl = url;
+        el('athomLoginUrlField').value = url;
+        el('homeyLoginStepBox').classList.remove('hidden');
+        el('verifyStatus').className = 'status';
+        el('verifyStatus').textContent = t('pair.homeyLogin.waitingForCode');
+        el('homeyCodeInput').focus();
+      });
+
+      el('athomLoginLink').addEventListener('click', () => {
+        if (!currentLoginUrl) return;
+        if (typeof Homey !== 'undefined' && typeof Homey.popup === 'function') {
+          Homey.popup(currentLoginUrl);
+        } else {
+          window.open(currentLoginUrl, '_blank', 'noopener,noreferrer');
+        }
+      });
+
+      Homey.on('homey_login_result', (res) => {
+        el('startHomeyLoginBtn').disabled = false;
+        el('submitCodeBtn').disabled = false;
+        if (res && res.ok) {
+          const info = res.info || {};
+          el('homeyLoginStepBox').classList.add('hidden');
+          el('startHomeyLoginBtn').classList.add('hidden');
+          el('homeyCodeInput').value = '';
+          el('verifyStatus').className = 'status ok';
+          el('verifyStatus').textContent = t('pair.homeyLogin.success', {
+            user: info.user || 'Athom',
+          });
+          renderHomeySelector(res.homeys, res.selectedHomey || info.selectedHomey, res.currentHomeyId);
+          el('continueBtn').disabled = false;
+        } else {
+          el('verifyStatus').className = 'status err';
+          el('verifyStatus').textContent = (res && res.error) || 'Login failed';
+        }
+      });
+
+      el('connectedTargetField').addEventListener('click', (ev) => ev.target.select());
+      el('loginCmd').addEventListener('click', (ev) => ev.target.select());
+      el('athomLoginUrlField').addEventListener('click', (ev) => ev.target.select());
+
+      el('copyTargetBtn').addEventListener('click', () => {
+        el('connectedTargetField').select();
+        copyText(el('connectedTargetField').value);
+        el('copyTargetBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyTargetBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('copyLogBtn').addEventListener('click', () => {
+        el('logBox').focus();
+        el('logBox').select();
+        copyText(el('logBox').value);
+        el('copyLogBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyLogBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('copyAuthUrlBtn').addEventListener('click', () => {
+        el('athomLoginUrlField').select();
+        copyText(el('athomLoginUrlField').value);
+        el('copyAuthUrlBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyAuthUrlBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('copyCmdBtn').addEventListener('click', () => {
+        el('loginCmd').select();
+        copyText(el('loginCmd').value);
+        el('copyCmdBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyCmdBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('passwordForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        await runLoginAndBootstrap(el('sshPassword').value, false);
+      });
+
+      el('retryAutoBtn').addEventListener('click', async () => {
+        await runLoginAndBootstrap(el('sshPassword').value || '', !el('sshPassword').value);
+      });
+
+      el('startHomeyLoginBtn').addEventListener('click', triggerHomeyLogin);
+
+      el('homeyCodeForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        el('submitCodeBtn').disabled = true;
+        el('verifyStatus').className = 'status';
+        el('verifyStatus').textContent = t('pair.homeyLogin.submittingCode');
+        try {
+          await Homey.emit('submit_homey_login_code', { code: el('homeyCodeInput').value.trim() });
+        } catch (err) {
+          el('submitCodeBtn').disabled = false;
+          el('verifyStatus').className = 'status err';
+          el('verifyStatus').textContent = err.message || String(err);
+        }
+      });
+
+      el('selectHomeyBtn').addEventListener('click', async () => {
+        const homeyId = el('homeySelect').value;
+        const btn = el('selectHomeyBtn');
+        const st = el('selectHomeyStatus');
+        btn.disabled = true;
+        st.className = 'status';
+        st.textContent = t('pair.homeySelect.selecting');
+        try {
+          const res = await Homey.emit('select_homey', { homeyId });
+          const sel = res.selectedHomey || { id: homeyId, name: homeyId };
+          st.className = 'status ok';
+          st.textContent = t('pair.homeySelect.activeLabel', { name: sel.name || sel.id });
+          markAllReady(sel.name || sel.id);
+        } catch (err) {
+          st.className = 'status err';
+          st.textContent = err.message || String(err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      el('verifyBtn').addEventListener('click', async () => {
+        const btn = el('verifyBtn');
+        const st = el('verifyStatus');
+        btn.disabled = true;
+        st.className = 'status';
+        st.textContent = t('pair.sshLogin.verifying');
+        try {
+          const res = await Homey.emit('ssh_verify');
+          const info = res.info || {};
+          st.className = 'status ok';
+          st.textContent = t('pair.sshLogin.verifySuccess', {
+            node: info.nodeVersion || '?',
+            homey: info.homeyVersion || '?',
+            login: info.loggedIn ? t('pair.sshLogin.loginActive') : t('pair.sshLogin.loginPending'),
+          });
+          if (info.loggedIn) {
+            renderHomeySelector(res.homeys, res.selectedHomey || info.selectedHomey, res.currentHomeyId);
+          }
+          el('continueBtn').disabled = false;
+        } catch (err) {
+          st.className = 'status err';
+          st.textContent = err.message || String(err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      el('backBtn').addEventListener('click', () => {
+        Homey.emit('cancel_homey_login').catch(() => {});
+        Homey.emit('go_back_ssh_wait');
+      });
+      el('continueBtn').addEventListener('click', () => Homey.emit('proceed_to_list'));
+
+      Homey.emit('get_pair_context').then((ctx) => {
+        translations = ctx.translations || {};
+        Homey.setTitle(t('pair.sshLogin.title'));
+
+        sshInfo = {
+          host: (ctx.pairState && ctx.pairState.sshHost) || ctx.detectedLanIp || '',
+          username: (ctx.pairState && ctx.pairState.sshUsername) || 'homey',
+          port: (ctx.pairState && ctx.pairState.sshPort) || 22,
+        };
+
+        el('connectedTargetField').value = sshInfo.username + '@' + (sshInfo.host || '<homey-ip>');
+        el('copyTargetBtn').textContent = t('common.copy');
+        el('loginTitle').textContent = t('pair.sshLogin.loginTitle');
+        el('loginDesc').textContent = t('pair.sshLogin.loginDesc');
+        el('passwordLabel').textContent = t('pair.sshLogin.passwordLabel');
+        el('sshPassword').placeholder = t('pair.sshLogin.passwordPlaceholder');
+        el('passwordHint').textContent = t('pair.sshLogin.passwordHint');
+        el('defaultAppsToggle').textContent = t('pair.sshLogin.defaultAppsToggle');
+        el('defaultAppsUrlLabel').textContent = t('pair.sshLogin.defaultAppsUrlLabel');
+        el('defaultAppsUrl').value = ctx.defaultAppsUrl || '';
+        el('loginSubmitBtn').textContent = t('pair.sshLogin.loginSubmitBtn');
+        el('retryAutoBtn').textContent = t('common.retry');
+
+        el('homeyLoginTitle').textContent = t('pair.homeyLogin.title');
+        el('homeyLoginDesc').textContent = t('pair.homeyLogin.desc');
+        el('startHomeyLoginBtn').textContent = t('pair.homeyLogin.startBtn');
+        el('athomLoginLink').textContent = t('pair.homeyLogin.openLinkBtn');
+        el('copyAuthUrlBtn').textContent = t('common.copy');
+        el('codeInputLabel').textContent = t('pair.homeyLogin.codeLabel');
+        el('homeyCodeInput').placeholder = t('pair.homeyLogin.codePlaceholder');
+        el('submitCodeBtn').textContent = t('pair.homeyLogin.submitCodeBtn');
+        el('manualTerminalToggle').textContent = t('pair.homeyLogin.manualTerminalToggle');
+        el('homeySelectLabel').textContent = t('pair.homeySelect.label');
+        el('selectHomeyBtn').textContent = t('pair.homeySelect.selectBtn');
+        el('copyCmdBtn').textContent = t('common.copy');
+        el('verifyBtn').textContent = t('pair.sshLogin.verifyBtn');
+
+        el('logTitle').textContent = t('pair.sshLogin.logTitle');
+        el('copyLogBtn').textContent = t('common.copy');
+        el('backBtn').textContent = t('common.back');
+        el('continueBtn').textContent = t('pair.sshLogin.continueBtn');
+
+        renderLoginCmd();
+        runLoginAndBootstrap('', true);
+      });
+    })();
+  </script>
+</body>
+</html>

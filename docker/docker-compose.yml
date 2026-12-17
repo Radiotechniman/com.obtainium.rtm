@@ -1,0 +1,16 @@
+services:
+  homey-obtainium-runner:
+    build: .
+    container_name: homey-obtainium-runner
+    restart: unless-stopped
+    ports:
+      - "8089:8089"
+    environment:
+      - PORT=8089
+      # Set a strong random token and enter the same token in Homey's pairing wizard / settings
+      - AUTH_TOKEN=change-me-to-a-strong-token
+      - DATA_DIR=/data
+    volumes:
+      - ./data:/data
+      # Persist Homey CLI login credentials across container restarts
+      - ./homey-cli:/root/.athom-cli

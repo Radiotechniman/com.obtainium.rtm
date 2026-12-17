@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      color: #1e293b;
+      background: #f8fafc;
+      font-size: 0.92rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    h2 { font-size: 1.05rem; margin: 0 0 8px; }
+    p { margin: 0 0 12px; color: #475569; font-size: 0.87rem; line-height: 1.5; }
+    .copy-field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .copy-input {
+      flex: 1;
+      width: 100%;
+      box-sizing: border-box;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .copy-btn {
+      padding: 10px 12px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: #334155; }
+    .poll-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .poll-box.err {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #93c5fd;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    details {
+      margin-top: 12px;
+      font-size: 0.84rem;
+    }
+    summary {
+      cursor: pointer;
+      color: #2563eb;
+      font-weight: 600;
+      user-select: none;
+    }
+    .override-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    label { display: block; font-size: 0.76rem; font-weight: 600; color: #475569; margin-bottom: 3px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+    .hint { font-size: 0.76rem; color: #64748b; margin-top: 6px; }
+    .footer-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .btn {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+
+    <label for="targetField" id="targetFieldLabel"></label>
+    <div class="copy-field-row">
+      <input id="targetField" class="copy-input" type="text" readonly>
+      <button id="copyTargetBtn" class="copy-btn" type="button"></button>
+    </div>
+
+    <div id="pollBox" class="poll-box">
+      <div class="spinner" id="spinner"></div>
+      <div id="pollStatus"></div>
+    </div>
+
+    <details>
+      <summary id="advancedToggle"></summary>
+      <div class="override-grid">
+        <div>
+          <label for="sshHost" id="hostLabel"></label>
+          <input id="sshHost" type="text">
+        </div>
+        <div>
+          <label for="sshPort" id="portLabel"></label>
+          <input id="sshPort" type="number" value="22">
+        </div>
+        <div>
+          <label for="sshUser" id="userLabel"></label>
+          <input id="sshUser" type="text" value="homey">
+        </div>
+      </div>
+      <div id="hostHint" class="hint"></div>
+    </details>
+  </div>
+
+  <div class="footer-actions">
+    <button id="backBtn" class="btn" type="button"></button>
+    <button id="checkNowBtn" class="btn primary" type="button"></button>
+  </div>
+
+  <script>
+    (function () {
+      const POLL_INTERVAL_SECONDS = 10;
+      let translations = {};
+      let countdown = POLL_INTERVAL_SECONDS;
+      let tickTimer = null;
+      let checking = false;
+      let stopped = false;
+      let attempts = 0;
+
+      const el = (id) => document.getElementById(id);
+
+      function t(key, params) {
+        const parts = key.split('.');
+        let cur = translations;
+        for (const p of parts) {
+          if (cur && typeof cur === 'object' && p in cur) cur = cur[p];
+          else return key;
+        }
+        let s = typeof cur === 'string' ? cur : key;
+        if (params) {
+          s = s.replace(/__([a-zA-Z0-9_]+)__/g, (m, k) => (params[k] !== undefined ? String(params[k]) : m));
+        }
+        return s;
+      }
+
+      function getTarget() {
+        return {
+          host: el('sshHost').value.trim(),
+          port: Number(el('sshPort').value) || 22,
+          username: el('sshUser').value.trim() || 'homey',
+        };
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function updateTargetDisplay() {
+        const { host, username } = getTarget();
+        el('targetField').value = username + '@' + (host || '<homey-ip>');
+      }
+
+      function stopPolling() {
+        stopped = true;
+        if (tickTimer) {
+          clearInterval(tickTimer);
+          tickTimer = null;
+        }
+      }
+
+      async function pollOnce() {
+        if (checking || stopped) return;
+        checking = true;
+        attempts += 1;
+        const target = getTarget();
+        el('checkNowBtn').disabled = true;
+        el('pollBox').classList.remove('err');
+        el('pollStatus').textContent = t('pair.sshWait.checkingNow', {
+          host: target.host || 'homey.local',
+          port: target.port,
+          attempt: attempts,
+        });
+
+        try {
+          const res = await Homey.emit('ssh_poll_once', target);
+          if (res && res.open) {
+            stopPolling();
+            el('pollStatus').textContent = t('pair.sshWait.foundRedirecting', {
+              host: res.displayHost || res.host,
+              port: res.port,
+            });
+            return;
+          }
+          if (res && res.error && /127\.0\.0\.1|localhost/i.test(res.error)) {
+            el('pollBox').classList.add('err');
+            el('pollStatus').textContent = res.error;
+          } else {
+            countdown = POLL_INTERVAL_SECONDS;
+            el('pollStatus').textContent = t('pair.sshWait.waitingNext', {
+              seconds: countdown,
+              attempt: attempts,
+            });
+          }
+        } catch (err) {
+          el('pollBox').classList.add('err');
+          el('pollStatus').textContent = err.message || String(err);
+          countdown = POLL_INTERVAL_SECONDS;
+        } finally {
+          checking = false;
+          if (!stopped) el('checkNowBtn').disabled = false;
+        }
+      }
+
+      function startAutoPoll() {
+        pollOnce();
+        tickTimer = setInterval(() => {
+          if (stopped || checking) return;
+          countdown -= 1;
+          if (countdown <= 0) {
+            pollOnce();
+          } else {
+            el('pollStatus').textContent = t('pair.sshWait.waitingNext', {
+              seconds: countdown,
+              attempt: attempts,
+            });
+          }
+        }, 1000);
+      }
+
+      el('sshHost').addEventListener('input', updateTargetDisplay);
+      el('sshPort').addEventListener('input', updateTargetDisplay);
+      el('sshUser').addEventListener('input', updateTargetDisplay);
+
+      el('targetField').addEventListener('click', (ev) => {
+        ev.target.select();
+      });
+
+      el('copyTargetBtn').addEventListener('click', () => {
+        const text = el('targetField').value;
+        el('targetField').select();
+        copyText(text);
+        el('copyTargetBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyTargetBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('checkNowBtn').addEventListener('click', () => {
+        countdown = POLL_INTERVAL_SECONDS;
+        pollOnce();
+      });
+
+      el('backBtn').addEventListener('click', () => {
+        stopPolling();
+        Homey.emit('go_back_mode');
+      });
+
+      window.addEventListener('beforeunload', stopPolling);
+
+      Homey.emit('get_pair_context').then((ctx) => {
+        translations = ctx.translations || {};
+        Homey.setTitle(t('pair.sshWait.title'));
+
+        el('title').textContent = t('pair.sshWait.title');
+        el('desc').textContent = t('pair.sshWait.desc');
+        el('advancedToggle').textContent = t('pair.sshWait.advancedToggle');
+        el('hostLabel').textContent = t('pair.sshWait.hostLabel');
+        el('portLabel').textContent = t('pair.sshWait.portLabel');
+        el('userLabel').textContent = t('pair.sshWait.userLabel');
+        el('hostHint').textContent = t('pair.sshWait.hostHint');
+        el('targetFieldLabel').textContent = t('pair.sshWait.targetFieldLabel');
+        el('backBtn').textContent = t('common.back');
+        el('checkNowBtn').textContent = t('pair.sshWait.checkNowBtn');
+        el('copyTargetBtn').textContent = t('common.copy');
+
+        el('sshHost').value = (ctx.pairState && ctx.pairState.sshHost) || ctx.detectedLanIp || '';
+        el('sshPort').value = (ctx.pairState && ctx.pairState.sshPort) || 22;
+        el('sshUser').value = (ctx.pairState && ctx.pairState.sshUsername) || 'homey';
+        updateTargetDisplay();
+        startAutoPoll();
+      });
+    })();
+  </script>
+</body>
+</html>

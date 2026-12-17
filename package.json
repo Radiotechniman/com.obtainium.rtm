@@ -1,0 +1,23 @@
+{
+  "name": "homey-obtainium",
+  "version": "1.0.0",
+  "description": "Install and update Homey apps directly from GitHub on Homey Pro (2023/2026/Pro Mini) and Homey Self-Hosted Server.",
+  "main": "app.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node --check app.js drivers/updater/driver.js drivers/updater/device.js lib/i18n.js lib/github.js lib/ssh-client.js lib/docker-client.js lib/app-manager.js lib/http-server.js docker/server.js scripts/validate-default-apps.js",
+    "validate:apps": "node scripts/validate-default-apps.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Radiotechniman/com.obtainium.rtm.git"
+  },
+  "dependencies": {
+    "ssh2": "^1.16.0"
+  },
+  "devDependencies": {},
+  "license": "MIT"
+}

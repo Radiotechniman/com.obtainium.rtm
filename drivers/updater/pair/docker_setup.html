@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 14px;
+      color: #1e293b;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    h2 { font-size: 0.98rem; margin: 0 0 8px; }
+    p { margin: 0 0 10px; color: #475569; font-size: 0.84rem; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: #475569; margin: 8px 0 4px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .btn {
+      padding: 9px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn.success { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 8px; font-size: 0.84rem; font-weight: 600; }
+    .status.ok { color: #15803d; }
+    .status.err { color: #dc2626; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+    .footer-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .footer-actions .btn { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+
+    <label for="dockerUrl" id="urlLabel"></label>
+    <input id="dockerUrl" type="text">
+
+    <label for="dockerToken" id="tokenLabel"></label>
+    <input id="dockerToken" type="password" autocomplete="off">
+
+    <label for="defaultAppsUrl" id="defaultAppsUrlLabel"></label>
+    <input id="defaultAppsUrl" type="text">
+
+    <div style="margin-top:10px;">
+      <button id="testBtn" class="btn primary" type="button"></button>
+    </div>
+    <div id="testStatus" class="status"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="composeTitle" style="margin:0;"></h2>
+      <button id="copyComposeBtn" class="btn" type="button"></button>
+    </div>
+    <pre id="composeCode"></pre>
+  </div>
+
+  <div class="footer-actions">
+    <button id="backBtn" class="btn" type="button"></button>
+    <button id="continueBtn" class="btn success" type="button" disabled></button>
+  </div>
+
+  <script>
+    (function () {
+      let translations = {};
+      const el = (id) => document.getElementById(id);
+
+      function t(key, params) {
+        const parts = key.split('.');
+        let cur = translations;
+        for (const p of parts) {
+          if (cur && typeof cur === 'object' && p in cur) cur = cur[p];
+          else return key;
+        }
+        let s = typeof cur === 'string' ? cur : key;
+        if (params) {
+          s = s.replace(/__([a-zA-Z0-9_]+)__/g, (m, k) => (params[k] !== undefined ? String(params[k]) : m));
+        }
+        return s;
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      el('copyComposeBtn').addEventListener('click', () => {
+        const text = el('composeCode').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+        el('copyComposeBtn').textContent = t('common.copied');
+        setTimeout(() => { el('copyComposeBtn').textContent = t('common.copy'); }, 2000);
+      });
+
+      el('testBtn').addEventListener('click', async () => {
+        const btn = el('testBtn');
+        const st = el('testStatus');
+        btn.disabled = true;
+        st.className = 'status';
+        st.textContent = t('pair.docker.testing');
+        try {
+          const res = await Homey.emit('docker_test', {
+            url: el('dockerUrl').value.trim(),
+            token: el('dockerToken').value.trim(),
+            defaultAppsUrl: el('defaultAppsUrl').value.trim(),
+          });
+          const info = res.info || {};
+          st.className = 'status ok';
+          st.textContent = t('pair.docker.testSuccess', {
+            node: info.nodeVersion || '?',
+            homey: info.homeyVersion || '?',
+          });
+          el('continueBtn').disabled = false;
+        } catch (err) {
+          st.className = 'status err';
+          st.textContent = err.message || String(err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      el('backBtn').addEventListener('click', () => Homey.emit('go_back_mode'));
+      el('continueBtn').addEventListener('click', () => Homey.emit('proceed_to_list'));
+
+      Homey.emit('get_pair_context').then((ctx) => {
+        translations = ctx.translations || {};
+        Homey.setTitle(t('pair.docker.title'));
+        el('title').textContent = t('pair.docker.title');
+        el('desc').textContent = t('pair.docker.desc');
+        el('urlLabel').textContent = t('pair.docker.urlLabel');
+        el('dockerUrl').placeholder = t('pair.docker.urlPlaceholder');
+        el('tokenLabel').textContent = t('pair.docker.tokenLabel');
+        el('dockerToken').placeholder = t('pair.docker.tokenPlaceholder');
+        el('defaultAppsUrlLabel').textContent = t('pair.sshLogin.defaultAppsUrlLabel');
+        el('testBtn').textContent = t('pair.docker.testBtn');
+        el('composeTitle').textContent = t('pair.docker.composeTitle');
+        el('copyComposeBtn').textContent = t('common.copy');
+        el('backBtn').textContent = t('common.back');
+        el('continueBtn').textContent = t('pair.docker.continueBtn');
+        el('composeCode').textContent = ctx.dockerComposeTemplate || '';
+        el('defaultAppsUrl').value = ctx.defaultAppsUrl || '';
+      });
+    })();
+  </script>
+</body>
+</html>

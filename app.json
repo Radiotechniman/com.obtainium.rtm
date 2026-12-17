@@ -1,0 +1,935 @@
+{
+  "_comment": "Homey SDK v3 App Manifest for Obtainium for Homey",
+  "id": "com.obtainium.rtm",
+  "version": "1.0.0",
+  "compatibility": ">=12.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Obtainium for Homey",
+    "nl": "Obtainium voor Homey"
+  },
+  "description": {
+    "en": "Install and update Homey apps directly from GitHub via SSH sandbox or Docker.",
+    "nl": "Installeer en update Homey-apps rechtstreeks vanaf GitHub via de SSH-sandbox of Docker."
+  },
+  "category": [
+    "tools"
+  ],
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "brandColor": "#2563EB",
+  "source": "https://github.com/Radiotechniman/com.obtainium.rtm",
+  "homePage": "https://github.com/Radiotechniman/com.obtainium.rtm",
+  "bugs": {
+    "url": "https://github.com/Radiotechniman/com.obtainium.rtm/issues"
+  },
+  "author": {
+    "name": "Radiotechniman"
+  },
+  "capabilities": {
+    "updates_available": {
+      "type": "number",
+      "title": {
+        "en": "Updates available",
+        "nl": "Beschikbare updates"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/icons/updates_available.svg"
+    },
+    "installed_apps_count": {
+      "type": "number",
+      "title": {
+        "en": "Installed apps",
+        "nl": "Geïnstalleerde apps"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/icons/installed_apps_count.svg"
+    },
+    "repos_count": {
+      "type": "number",
+      "title": {
+        "en": "Known repositories",
+        "nl": "Bekende repo's"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "min": 0,
+      "icon": "/assets/icons/repos_count.svg"
+    },
+    "has_updates": {
+      "type": "boolean",
+      "title": {
+        "en": "Has updates",
+        "nl": "Updates beschikbaar"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Updates available",
+        "nl": "Updates beschikbaar"
+      },
+      "insightsTitleFalse": {
+        "en": "Up to date",
+        "nl": "Bijgewerkt"
+      },
+      "icon": "/assets/icons/has_updates.svg"
+    },
+    "last_check": {
+      "type": "string",
+      "title": {
+        "en": "Last check",
+        "nl": "Laatste controle"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icons/last_check.svg"
+    },
+    "backend_online": {
+      "type": "boolean",
+      "title": {
+        "en": "Backend online",
+        "nl": "Backend online"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Backend online",
+        "nl": "Backend online"
+      },
+      "insightsTitleFalse": {
+        "en": "Backend offline",
+        "nl": "Backend offline"
+      },
+      "icon": "/assets/icons/backend_online.svg"
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "repos_count_changed",
+        "title": {
+          "en": "Number of repos changed",
+          "nl": "Aantal repo's is veranderd"
+        },
+        "tokens": [
+          {
+            "name": "new_count",
+            "type": "number",
+            "title": {
+              "en": "New count",
+              "nl": "Nieuw aantal"
+            },
+            "example": 12
+          },
+          {
+            "name": "old_count",
+            "type": "number",
+            "title": {
+              "en": "Old count",
+              "nl": "Oud aantal"
+            },
+            "example": 10
+          },
+          {
+            "name": "diff",
+            "type": "number",
+            "title": {
+              "en": "Difference",
+              "nl": "Verschil"
+            },
+            "example": 2
+          },
+          {
+            "name": "default_count",
+            "type": "number",
+            "title": {
+              "en": "Default repos count",
+              "nl": "Aantal standaard-repo's"
+            },
+            "example": 9
+          },
+          {
+            "name": "custom_count",
+            "type": "number",
+            "title": {
+              "en": "Custom repos count",
+              "nl": "Aantal handmatige repo's"
+            },
+            "example": 3
+          },
+          {
+            "name": "added_repos",
+            "type": "string",
+            "title": {
+              "en": "Added repos",
+              "nl": "Toegevoegde repo's"
+            },
+            "example": "owner/app-a, owner/app-b"
+          },
+          {
+            "name": "removed_repos",
+            "type": "string",
+            "title": {
+              "en": "Removed repos",
+              "nl": "Verwijderde repo's"
+            },
+            "example": "owner/old-app"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "update_available",
+        "title": {
+          "en": "An update is available",
+          "nl": "Er is een update beschikbaar"
+        },
+        "tokens": [
+          {
+            "name": "app_name",
+            "type": "string",
+            "title": {
+              "en": "App name",
+              "nl": "App-naam"
+            },
+            "example": "Example App"
+          },
+          {
+            "name": "app_id",
+            "type": "string",
+            "title": {
+              "en": "App ID",
+              "nl": "App-ID"
+            },
+            "example": "com.example.app"
+          },
+          {
+            "name": "current_version",
+            "type": "string",
+            "title": {
+              "en": "Current version",
+              "nl": "Huidige versie"
+            },
+            "example": "1.0.0"
+          },
+          {
+            "name": "latest_version",
+            "type": "string",
+            "title": {
+              "en": "Latest version",
+              "nl": "Nieuwste versie"
+            },
+            "example": "1.1.0"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "updates_available_changed",
+        "title": {
+          "en": "Number of updates changed",
+          "nl": "Aantal updates is veranderd"
+        },
+        "tokens": [
+          {
+            "name": "updates_available",
+            "type": "number",
+            "title": {
+              "en": "Updates available",
+              "nl": "Beschikbare updates"
+            },
+            "example": 2
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "install_succeeded",
+        "title": {
+          "en": "Installation or update succeeded",
+          "nl": "Installatie of update geslaagd"
+        },
+        "tokens": [
+          {
+            "name": "app_name",
+            "type": "string",
+            "title": {
+              "en": "App name",
+              "nl": "App-naam"
+            },
+            "example": "Example App"
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "title": {
+              "en": "Version",
+              "nl": "Versie"
+            },
+            "example": "1.1.0"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "install_failed",
+        "title": {
+          "en": "Installation or update failed",
+          "nl": "Installatie of update mislukt"
+        },
+        "tokens": [
+          {
+            "name": "app_name",
+            "type": "string",
+            "title": {
+              "en": "App name",
+              "nl": "App-naam"
+            },
+            "example": "Example App"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "title": {
+              "en": "Error",
+              "nl": "Foutmelding"
+            },
+            "example": "npm install exited with code 1"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "backend_offline",
+        "title": {
+          "en": "Backend offline or unreachable",
+          "nl": "Backend offline / onbereikbaar"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Backend mode",
+              "nl": "Backend-modus"
+            },
+            "example": "ssh"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "title": {
+              "en": "Error",
+              "nl": "Foutmelding"
+            },
+            "example": "Connection timed out"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "has_updates",
+        "title": {
+          "en": "Updates !{{are|are not}} available",
+          "nl": "Er !{{zijn|zijn geen}} updates beschikbaar"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "app_is_installed",
+        "title": {
+          "en": "App !{{is|is not}} installed",
+          "nl": "App !{{is|is niet}} geïnstalleerd"
+        },
+        "titleFormatted": {
+          "en": "[[app]] !{{is|is not}} installed",
+          "nl": "[[app]] !{{is|is niet}} geïnstalleerd"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          },
+          {
+            "type": "autocomplete",
+            "name": "app",
+            "title": {
+              "en": "App",
+              "nl": "App"
+            },
+            "placeholder": {
+              "en": "Select an app...",
+              "nl": "Kies een app..."
+            }
+          }
+        ]
+      },
+      {
+        "id": "app_has_update",
+        "title": {
+          "en": "An update !{{is|is not}} available for app",
+          "nl": "Er !{{is|is geen}} update voor app"
+        },
+        "titleFormatted": {
+          "en": "An update !{{is|is not}} available for [[app]]",
+          "nl": "Er !{{is|is geen}} update voor [[app]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          },
+          {
+            "type": "autocomplete",
+            "name": "app",
+            "title": {
+              "en": "App",
+              "nl": "App"
+            },
+            "placeholder": {
+              "en": "Select an app...",
+              "nl": "Kies een app..."
+            }
+          }
+        ]
+      },
+      {
+        "id": "backend_is_online",
+        "title": {
+          "en": "Backend !{{is|is not}} online",
+          "nl": "Backend !{{is|is niet}} online"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "check_updates_now",
+        "title": {
+          "en": "Check for updates now",
+          "nl": "Controleer nu op updates"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "refresh_default_list",
+        "title": {
+          "en": "Refresh default list from GitHub",
+          "nl": "Ververs standaardlijst van GitHub"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "install_all_updates",
+        "title": {
+          "en": "Install all available updates",
+          "nl": "Installeer alle beschikbare updates"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
+      },
+      {
+        "id": "install_or_update_app",
+        "title": {
+          "en": "Install or update specific app",
+          "nl": "Installeer of update specifieke app"
+        },
+        "titleFormatted": {
+          "en": "Install or update [[app]]",
+          "nl": "Installeer of update [[app]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          },
+          {
+            "type": "autocomplete",
+            "name": "app",
+            "title": {
+              "en": "App",
+              "nl": "App"
+            },
+            "placeholder": {
+              "en": "Select an app...",
+              "nl": "Kies een app..."
+            }
+          }
+        ]
+      },
+      {
+        "id": "add_github_repo",
+        "title": {
+          "en": "Add GitHub repository",
+          "nl": "Voeg GitHub-repo toe"
+        },
+        "titleFormatted": {
+          "en": "Add GitHub repo [[repo]] (branch/tag [[ref]])",
+          "nl": "Voeg GitHub-repo [[repo]] toe (branch/tag [[ref]])"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          },
+          {
+            "type": "text",
+            "name": "repo",
+            "title": {
+              "en": "GitHub repository",
+              "nl": "GitHub-repository"
+            },
+            "placeholder": {
+              "en": "owner/repo",
+              "nl": "eigenaar/repo"
+            }
+          },
+          {
+            "type": "text",
+            "name": "ref",
+            "required": false,
+            "title": {
+              "en": "Branch or tag (optional)",
+              "nl": "Branch of tag (optioneel)"
+            },
+            "placeholder": {
+              "en": "main or v1.0.0",
+              "nl": "main of v1.0.0"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "id": "updater",
+      "name": {
+        "en": "GitHub App Manager",
+        "nl": "GitHub App Manager"
+      },
+      "class": "other",
+      "capabilities": [
+        "updates_available",
+        "installed_apps_count",
+        "repos_count",
+        "has_updates",
+        "last_check",
+        "backend_online"
+      ],
+      "capabilitiesOptions": {
+        "updates_available": {
+          "title": {
+            "en": "Updates available",
+            "nl": "Beschikbare updates"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "images": {
+        "small": "/drivers/updater/assets/images/small.png",
+        "large": "/drivers/updater/assets/images/large.png",
+        "xlarge": "/drivers/updater/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "select_mode",
+          "navigation": {
+            "next": "ssh_wait"
+          }
+        },
+        {
+          "id": "ssh_wait"
+        },
+        {
+          "id": "ssh_login"
+        },
+        {
+          "id": "docker_setup"
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "repair"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Backend Configuration",
+            "nl": "Backend-configuratie"
+          },
+          "children": [
+            {
+              "id": "backend_mode",
+              "type": "dropdown",
+              "label": {
+                "en": "Backend mode",
+                "nl": "Backend-modus"
+              },
+              "value": "ssh",
+              "values": [
+                {
+                  "id": "ssh",
+                  "label": {
+                    "en": "Homey Pro SSH Sandbox",
+                    "nl": "Homey Pro SSH-sandbox"
+                  }
+                },
+                {
+                  "id": "docker",
+                  "label": {
+                    "en": "External Docker Server",
+                    "nl": "Externe Docker-server"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ssh_host",
+              "type": "text",
+              "label": {
+                "en": "Homey Pro LAN IP (SSH)",
+                "nl": "Homey Pro LAN-IP (SSH)"
+              },
+              "hint": {
+                "en": "Leave empty to auto-detect Homey's LAN IP (connects as homey@<ip> on port 22). Never use 127.0.0.1.",
+                "nl": "Laat leeg om het LAN-IP automatisch op te halen (verbindt als homey@<ip> op poort 22). Gebruik nooit 127.0.0.1."
+              },
+              "value": ""
+            },
+            {
+              "id": "ssh_port",
+              "type": "number",
+              "label": {
+                "en": "SSH Port",
+                "nl": "SSH-poort"
+              },
+              "value": 22,
+              "min": 1,
+              "max": 65535
+            },
+            {
+              "id": "ssh_username",
+              "type": "text",
+              "label": {
+                "en": "SSH Username",
+                "nl": "SSH-gebruikersnaam"
+              },
+              "value": "homey"
+            },
+            {
+              "id": "docker_url",
+              "type": "text",
+              "label": {
+                "en": "External Docker Server URL",
+                "nl": "Externe Docker-server URL"
+              },
+              "hint": {
+                "en": "Example: http://192.168.1.100:8089",
+                "nl": "Voorbeeld: http://192.168.1.100:8089"
+              },
+              "value": ""
+            },
+            {
+              "id": "docker_token",
+              "type": "password",
+              "label": {
+                "en": "Docker Server Token (optional)",
+                "nl": "Docker-server token (optioneel)"
+              },
+              "value": ""
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Repositories & Update Checks",
+            "nl": "Repository's & Update-controles"
+          },
+          "children": [
+            {
+              "id": "default_apps_url",
+              "type": "text",
+              "label": {
+                "en": "Default apps JSON URL",
+                "nl": "Standaardlijst JSON-URL"
+              },
+              "hint": {
+                "en": "GitHub raw URL pointing to default_apps.json.",
+                "nl": "GitHub raw-URL naar default_apps.json."
+              },
+              "value": "https://raw.githubusercontent.com/Radiotechniman/com.obtainium.rtm/main/default_apps.json"
+            },
+            {
+              "id": "github_token",
+              "type": "password",
+              "label": {
+                "en": "GitHub Personal Access Token (optional)",
+                "nl": "GitHub Personal Access Token (optioneel)"
+              },
+              "hint": {
+                "en": "Raises GitHub API limit from 60 to 5000 requests/hour.",
+                "nl": "Verhoogt de GitHub API-limiet van 60 naar 5000 verzoeken per uur."
+              },
+              "value": ""
+            },
+            {
+              "id": "check_schedule_mode",
+              "type": "dropdown",
+              "label": {
+                "en": "Update check schedule",
+                "nl": "Schema update-controle"
+              },
+              "value": "daily_window",
+              "values": [
+                {
+                  "id": "daily_window",
+                  "label": {
+                    "en": "Once daily (random time window)",
+                    "nl": "1x per 24 uur (willekeurig tijdvenster)"
+                  }
+                },
+                {
+                  "id": "interval",
+                  "label": {
+                    "en": "Fixed interval (minutes)",
+                    "nl": "Vast interval (minuten)"
+                  }
+                },
+                {
+                  "id": "manual",
+                  "label": {
+                    "en": "Manual / Flow only",
+                    "nl": "Alleen handmatig / via Flow"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "check_window_start_hour",
+              "type": "number",
+              "label": {
+                "en": "Daily window start hour (0–23)",
+                "nl": "Startuur dagelijks venster (0–23)"
+              },
+              "hint": {
+                "en": "Used when schedule is 'Once daily'. Default: 2 (02:00).",
+                "nl": "Gebruikt bij '1x per 24 uur'. Standaard: 2 (02:00)."
+              },
+              "value": 2,
+              "min": 0,
+              "max": 23
+            },
+            {
+              "id": "check_window_end_hour",
+              "type": "number",
+              "label": {
+                "en": "Daily window end hour (0–23)",
+                "nl": "Einduur dagelijks venster (0–23)"
+              },
+              "hint": {
+                "en": "Used when schedule is 'Once daily'. Default: 6 (06:00).",
+                "nl": "Gebruikt bij '1x per 24 uur'. Standaard: 6 (06:00)."
+              },
+              "value": 6,
+              "min": 0,
+              "max": 23
+            },
+            {
+              "id": "check_interval_minutes",
+              "type": "number",
+              "label": {
+                "en": "Fixed interval (minutes)",
+                "nl": "Vast controle-interval (minuten)"
+              },
+              "hint": {
+                "en": "Only used when schedule is set to 'Fixed interval'.",
+                "nl": "Alleen gebruikt wanneer het schema op 'Vast interval' staat."
+              },
+              "value": 1440,
+              "min": 5,
+              "max": 1440
+            },
+            {
+              "id": "default_list_refresh_hours",
+              "type": "number",
+              "label": {
+                "en": "Default list refresh interval (hours)",
+                "nl": "Ververs-interval standaardlijst (uren)"
+              },
+              "value": 24,
+              "min": 1,
+              "max": 168
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Built-in Web UI & HTTP Server",
+            "nl": "Ingebouwde Web-UI & HTTP-server"
+          },
+          "children": [
+            {
+              "id": "http_enabled",
+              "type": "checkbox",
+              "label": {
+                "en": "Enable built-in Web UI",
+                "nl": "Ingebouwde Web-UI inschakelen"
+              },
+              "value": true
+            },
+            {
+              "id": "http_port",
+              "type": "number",
+              "label": {
+                "en": "Web UI Port",
+                "nl": "Web-UI poort"
+              },
+              "value": 8088,
+              "min": 1024,
+              "max": 65535
+            },
+            {
+              "id": "http_token",
+              "type": "password",
+              "label": {
+                "en": "Web UI Access Token / Password (optional)",
+                "nl": "Web-UI toegangstoken / wachtwoord (optioneel)"
+              },
+              "hint": {
+                "en": "Leave empty for open LAN access, or set a password/bearer token.",
+                "nl": "Laat leeg voor open LAN-toegang, of stel een wachtwoord/bearer-token in."
+              },
+              "value": ""
+            },
+            {
+              "id": "webui_url_info",
+              "type": "label",
+              "label": {
+                "en": "Web UI URL",
+                "nl": "Web-UI URL"
+              },
+              "value": "http://<homey-lan-ip>:8088"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

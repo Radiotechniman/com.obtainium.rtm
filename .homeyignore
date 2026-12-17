@@ -1,0 +1,10 @@
+.git/
+.github/
+.gitignore
+scripts/
+test/
+docker/
+README.md
+default_apps.json
+*.log
+.DS_Store
