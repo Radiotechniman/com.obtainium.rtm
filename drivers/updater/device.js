@@ -314,7 +314,19 @@ class UpdaterDevice extends Homey.Device {
   }
 
   async checkUpdatesNow() {
-    return this.appManager.checkForUpdates({ refreshDefaultList: false });
+    return this.appManager.checkForUpdates({ refreshDefaultList: false, scope: 'both' });
+  }
+
+  async checkListUpdates(list = 'both') {
+    const scope = list === 'default' || list === 'custom' ? list : 'both';
+    return this.appManager.checkForUpdates({
+      refreshDefaultList: scope !== 'custom',
+      scope,
+    });
+  }
+
+  async createBackup() {
+    return this.appManager.createBackup();
   }
 
   async refreshDefaultList() {

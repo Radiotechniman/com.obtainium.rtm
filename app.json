@@ -650,6 +650,69 @@
             ]
           }
         ]
+      },
+      {
+        "id": "check_list_updates",
+        "title": {
+          "en": "Check for updates in list",
+          "nl": "Controleer op updates in lijst"
+        },
+        "titleFormatted": {
+          "en": "Check for updates in [[list]]",
+          "nl": "Controleer op updates in [[list]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          },
+          {
+            "type": "dropdown",
+            "name": "list",
+            "title": {
+              "en": "List",
+              "nl": "Lijst"
+            },
+            "values": [
+              {
+                "id": "both",
+                "label": {
+                  "en": "both default and custom lists",
+                  "nl": "beide lijsten"
+                }
+              },
+              {
+                "id": "default",
+                "label": {
+                  "en": "default list only",
+                  "nl": "alleen standaardlijst"
+                }
+              },
+              {
+                "id": "custom",
+                "label": {
+                  "en": "custom list only",
+                  "nl": "alleen handmatige lijst"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "create_backup",
+        "title": {
+          "en": "Create backup",
+          "nl": "Maak backup"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=updater"
+          }
+        ]
       }
     ]
   },

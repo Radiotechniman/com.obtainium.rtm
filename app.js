@@ -81,6 +81,18 @@ class ObtainiumApp extends Homey.App {
         await args.device.setWebUiEnabled(args.state === 'on');
         return true;
       });
+
+    this.homey.flow.getActionCard('check_list_updates')
+      .registerRunListener(async (args) => {
+        await args.device.checkListUpdates(args.list || 'both');
+        return true;
+      });
+
+    this.homey.flow.getActionCard('create_backup')
+      .registerRunListener(async (args) => {
+        await args.device.createBackup();
+        return true;
+      });
   }
 }
 

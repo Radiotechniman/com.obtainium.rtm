@@ -105,6 +105,8 @@ test('app.json manifest, assets, capabilities, and flow cards are complete and v
     'install_or_update_app',
     'add_github_repo',
     'set_webui_server',
+    'check_list_updates',
+    'create_backup',
   ]);
 
   // Verify pairing & repair views exist
@@ -398,6 +400,44 @@ test('AppManager tracks default vs custom lists, diffs added/removed repos, upda
   const cross = computeNextWindowRun(new Date(2026, 11, 17, 20, 0, 0, 0), 23, 3, () => 0.5);
   assert.equal(cross.nextRun.getDate(), 18);
   assert.equal(cross.nextRun.getHours(), 1);
+
+  // 4) Scope-filtered update check (custom only vs default only) + explicit createBackup()
+  let checkedRepos = [];
+  manager.github.checkRepoLatest = async (entry) => {
+    checkedRepos.push(entry.id);
+    return {
+      latestVersion: '1.0.0',
+      latestRef: 'main',
+      commitSha: '11111112222222',
+      releaseUrl: `https://github.com/${entry.repo}`,
+      sourceType: 'commit',
+      checkedAt: new Date().toISOString(),
+    };
+  };
+  await manager.checkForUpdates({ scope: 'custom' });
+  assert.deepEqual(checkedRepos, ['com.me.custom']);
+
+  checkedRepos = [];
+  await manager.checkForUpdates({ scope: 'default' });
+  assert.deepEqual(checkedRepos.sort(), ['com.a', 'com.c']);
+
+  let writtenBackup = null;
+  manager.ssh.writeRemoteBackup = async (b) => { writtenBackup = b; };
+  const created = await manager.createBackup();
+  assert.equal(created.customApps.length, 1);
+  assert.ok(writtenBackup && writtenBackup.schemaVersion === 1);
+
+  // 5) Pending self-update finalization on restart
+  store.set('pendingSelfUpdate', {
+    id: 'com.obtainium.rtm',
+    name: 'Obtainium for Homey',
+    repo: 'Radiotechniman/com.obtainium.rtm',
+    ref: 'main',
+    commitSha: 'deadbeef123456',
+  });
+  await manager.init();
+  assert.equal(store.get('pendingSelfUpdate'), null);
+  assert.equal(manager.installedApps['com.obtainium.rtm'].commitSha, 'deadbeef123456');
 });
 
 test('HttpServer serves Web UI, i18n, auth-protected JSON APIs, and SSE logs', async () => {

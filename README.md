@@ -192,11 +192,13 @@ Once the device is added, open `http://<homey-lan-ip>:8088` in your browser (por
 
 ### Flow Actions (`THEN`)
 - `check_updates_now`
+- `check_list_updates` (`both`, `default`, or `custom`)
 - `refresh_default_list`
 - `install_all_updates`
 - `install_or_update_app` (autocomplete)
 - `add_github_repo` (`repo`, optional `ref`)
 - `set_webui_server` (`on` / `off`)
+- `create_backup`
 
 ---
 
